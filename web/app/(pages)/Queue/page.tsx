@@ -28,16 +28,16 @@ const Queue = () => {
                     <h2>Brug for hjælp?</h2>
                     <form action="" className="h-full grid gap-3.5 self-start">
                         <div className="h-fit grid grid-cols-1">
-                            <label htmlFor="firstname">Dit for navn</label>
-                            <input className="h-9 p-1.5 border border-black rounded-sm" type="text" placeholder="first_name" name="first_name" />
+                            <label htmlFor="first_name">Dit for navn</label>
+                            <input className="h-9 p-1.5 border border-black rounded-sm" type="text" placeholder="first_name" name="first_name" id="first_name" />
                         </div>
                         <div className="h-fit grid grid-cols-1">
                             <label htmlFor="location">hvor finde vi dig?</label>
-                            <input className="h-9 p-1.5 border border-black rounded-sm" type="text" placeholder="location" name="location" />
+                            <input className="h-9 p-1.5 border border-black rounded-sm" type="text" placeholder="location" name="location" id="location" />
                         </div>
                         <div className="h-fit grid grid-cols-1">
                             <label htmlFor="issue">hvad kan vi hjælpe dig med?</label>
-                            <input className="h-9 p-1.5 border border-black rounded-sm" type="textfield" placeholder="issue" name="issue" />
+                            <input className="h-9 p-1.5 border border-black rounded-sm" type="textfield" placeholder="issue" name="issue" id="issue" />
                         </div>
                         <button className="px-7 py-1.5 bg-blue-700 rounded-md text-white self-end">Submit</button>
                     </form>

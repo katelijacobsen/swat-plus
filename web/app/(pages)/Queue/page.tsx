@@ -2,11 +2,7 @@ import QueueCard from "./components/QueueCard";
 
 const Queue = () => {
     return (
-        <section className="max-h-full pt-6 grid grid-cols-1 grid-rows-[1fr_8fr]">
-            <div className="flex gap-3.5 items-end pb-3.5">
-                <h1 className="text-trim self-end" >Digital hjælpe kø</h1>
-                <p className="text-trim">x i kø</p>
-            </div>
+        <section className="max-h-full pt-3 grid grid-cols-1 grid-rows-[1fr_8fr]">
             <div className="max-h-120 grid grid-cols-[2fr_1fr] grid-rows-1 gap-4 overflow-hidden">
                 <section className=" bg-amber-50 rounded-md p-4 overflow-y-scroll grid gap-3.5">
                     <QueueCard></QueueCard>

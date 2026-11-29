@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Link from "next/link";
+import Menu from "./global/components/Menu";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,25 +19,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body>
-        <header className="fullbleed bg-amber-50 text-black py-2">
-          <div className="flex justify-between items-center">
-            <div className="w-16 aspect-square bg-amber-300">Logo her</div>
-            <nav>
-              <ul className="flex gap-12">
-                <Link href={"/"}>Home</Link>
-                <Link href={"/Queue"}>Queue</Link>
-                <Link href={"/Calendar"}>Calendar</Link>
-              </ul>
-            </nav>
-            <div className="w-fit px-4 border-2 border-fuchsia-700 rounded-2xl">Role label</div>
-          </div>
-        </header>
+        <Menu></Menu>
         <main className="max-h-full fullbleed bg-mauve-200">
           {children}
         </main>

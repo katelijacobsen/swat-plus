@@ -2,10 +2,14 @@ import {
   getDateKey,
   getWeekDays,
   getWeekNumber,
-  HOURS,
   isSameDay,
+  isWeekend,
+  TIME_SLOTS,
   WEEKDAYS,
+  WORK_END_HOUR,
+  WORK_START_HOUR,
 } from "../utils/calendar";
+import CalendarDate from "./CalendarDate";
 
 type WeekViewProps = {
   date: Date;
@@ -14,57 +18,74 @@ type WeekViewProps = {
 
 export default function WeekView({ date, today }: WeekViewProps) {
   const days = getWeekDays(date);
+  const weekNumber = getWeekNumber(date);
 
-  function dayBackground(day: Date, index: number) {
+  function dayBackground(day: Date) {
+    if (isWeekend(day)) return "bg-zinc-200 text-zinc-600";
     if (isSameDay(day, today)) return "bg-blue-50";
-    return index >= 5 ? "bg-zinc-50" : "bg-white";
+    return "bg-white";
   }
 
   return (
     <div role="region" aria-label="Ugekalender" tabIndex={0} className="overflow-x-auto rounded-b-md focus-visible:outline-2 focus-visible:outline-blue-700">
       <table className="w-full min-w-[40rem] table-fixed border-collapse text-sm">
-        <caption className="sr-only">Uge {getWeekNumber(date)}, klokken 08 til 18</caption>
+        <caption className="sr-only">
+          Uge {weekNumber}, klokken {WORK_START_HOUR} til {WORK_END_HOUR}. Lukket i weekenden.
+        </caption>
         <thead>
           <tr>
-            <th scope="col" className="w-14 border-t border-r border-b border-zinc-300 py-3 sm:w-16">
-              <span className="block font-normal text-zinc-600">Uge</span>
-              <span className="block text-xl font-semibold">{getWeekNumber(date)}</span>
+            <th scope="col" className="w-14 border-t border-r border-b border-zinc-300 py-2 sm:w-16">
+              <span className="font-normal text-zinc-600">Uge </span>
+              <span className="font-semibold">{weekNumber}</span>
             </th>
             {days.map((day, index) => (
               <th
                 key={getDateKey(day)}
                 scope="col"
-                className={`border-t border-r border-b border-zinc-300 py-2 last:border-r-0 ${dayBackground(day, index)}`}
+                className={`border-t border-r border-b border-zinc-300 py-2 last:border-r-0 ${dayBackground(day)}`}
               >
-                <span className="block font-semibold">{WEEKDAYS[index]}</span>
-                <time
-                  dateTime={getDateKey(day)}
-                  aria-current={isSameDay(day, today) ? "date" : undefined}
-                  className={`mx-auto mt-1 flex size-8 items-center justify-center rounded-full text-lg font-normal ${
-                    isSameDay(day, today) ? "bg-blue-700 text-white" : "text-zinc-950"
-                  }`}
-                >
-                  {day.getDate()}
-                </time>
+                <div className="flex items-center justify-center gap-1">
+                  <span className="font-semibold">{WEEKDAYS[index]}</span>
+                  <CalendarDate date={day} today={today} />
+                </div>
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {HOURS.map((hour) => (
-            <tr key={hour} className="h-12 border-b border-zinc-300 last:border-b-0">
-              <th scope="row" className="border-r border-zinc-300 px-2 pt-2 text-right align-top font-normal tabular-nums">
-                {String(hour).padStart(2, "0")}:00
+          {TIME_SLOTS.map((time) => (
+            <tr
+              key={time}
+              className={`h-7 border-b border-zinc-300 ${time.endsWith(":00") ? "border-dashed" : "border-solid"}`}
+            >
+              <th
+                scope="row"
+                className={`border-r border-zinc-300 px-2 py-0 text-right font-normal tabular-nums ${time.endsWith(":30") ? "text-zinc-600" : "text-zinc-950"}`}
+              >
+                {time}
               </th>
-              {days.map((day, index) => (
+              {days.map((day) => (
                 <td
                   key={getDateKey(day)}
-                  className={`border-r border-zinc-300 last:border-r-0 ${dayBackground(day, index)}`}
+                  className={`border-r border-zinc-300 last:border-r-0 ${dayBackground(day)}`}
                 />
               ))}
             </tr>
           ))}
         </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" className="border-r border-zinc-300 px-2 py-1 text-right font-normal tabular-nums">
+              {WORK_END_HOUR}:00
+            </th>
+            {days.map((day) => (
+              <td
+                key={getDateKey(day)}
+                className={`border-r border-zinc-300 last:border-r-0 ${dayBackground(day)}`}
+              />
+            ))}
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

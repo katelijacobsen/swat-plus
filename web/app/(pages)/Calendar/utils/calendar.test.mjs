@@ -11,9 +11,36 @@ import {
   getWeekDays,
   getWeekNumber,
   isSameDay,
+  isWeekend,
   parseDateKey,
   startOfWeek,
+  TIME_SLOTS,
+  WORK_END_HOUR,
+  WORK_START_HOUR,
 } from "./calendar.ts";
+
+test("half-hour slots cover 09:00 to 16:00 without extending past closing", () => {
+  assert.equal(WORK_START_HOUR, 9);
+  assert.equal(WORK_END_HOUR, 16);
+  assert.deepEqual(TIME_SLOTS, [
+    "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00",
+    "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
+  ]);
+  assert.equal(TIME_SLOTS.includes("16:00"), false);
+});
+
+test("Saturday and Sunday are weekends, including Sunday November 29", () => {
+  const week = getWeekDays(new Date(2026, 10, 29));
+  assert.deepEqual(week.map(isWeekend), [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+  ]);
+});
 
 test("today follows Copenhagen's date in winter and summer", () => {
   assert.equal(

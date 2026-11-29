@@ -13,13 +13,11 @@ async function CurrentCalendar() {
 
 export default function Calendar() {
   return (
-    <section lang="da" className="min-w-0 py-6 text-zinc-950">
-      <h1 className="mb-6">Kalender</h1>
-
+    <section lang="da" className="min-w-0 py-3 text-zinc-950">
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Suspense
           fallback={
-            <div role="status" className="min-h-150 rounded-md border border-zinc-300 bg-white p-6">
+            <div role="status" className="min-h-104 rounded-md border border-zinc-300 bg-white p-4">
               Indlæser kalender…
             </div>
           }

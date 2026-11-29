@@ -1,5 +1,14 @@
 export const WEEKDAYS = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
-export const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+export const WORK_START_HOUR = 9;
+export const WORK_END_HOUR = 16;
+export const TIME_SLOTS = Array.from(
+  { length: (WORK_END_HOUR - WORK_START_HOUR) * 2 },
+  (_, index) => {
+    const hour = WORK_START_HOUR + Math.floor(index / 2);
+    const minutes = index % 2 === 0 ? "00" : "30";
+    return `${String(hour).padStart(2, "0")}:${minutes}`;
+  },
+);
 
 export function getToday(now: Date = new Date()): Date {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -64,6 +73,10 @@ export function isSameDay(first: Date, second: Date): boolean {
     first.getMonth() === second.getMonth() &&
     first.getDate() === second.getDate()
   );
+}
+
+export function isWeekend(date: Date): boolean {
+  return date.getDay() === 0 || date.getDay() === 6;
 }
 
 export function getDateKey(date: Date): string {

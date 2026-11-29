@@ -7,8 +7,7 @@ export default function Home() {
   return (
     <section className="max-h-full pt-6">
       <div className="h-fit grid self-end items-end">
-        <p className="uppercase text-sm"> Fredag 27. November</p>
-        <h1 className="self-end pb-4 text-trim">Dashboard</h1>
+        {/* <p className="uppercase text-sm pb-3.5"> Fredag 27. November</p> */}
       </div>
       <div className="max-h-full grid grid-cols-[2fr_1fr] grid-rows-[4fr_1fr] gap-4 ">
         <section className="h-full grid grid-cols-2 grid-rows-2 gap-9">

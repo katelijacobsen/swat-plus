@@ -51,7 +51,7 @@ export default function CalendarView({ initialDate }: CalendarViewProps) {
       aria-labelledby="calendar-title"
       className="min-w-0 rounded-md border border-zinc-400 bg-white text-zinc-950"
     >
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-3 py-2">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             type="button"

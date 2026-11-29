@@ -1,4 +1,5 @@
-import { formatMonth, getDateKey, getMonthDays, isSameDay, WEEKDAYS } from "../utils/calendar";
+import { formatMonth, getDateKey, getMonthDays, isSameDay, isWeekend, WEEKDAYS } from "../utils/calendar";
+import CalendarDate from "./CalendarDate";
 
 type MonthViewProps = {
   date: Date;
@@ -13,14 +14,24 @@ export default function MonthView({ date, today }: MonthViewProps) {
     weeks.push(days.slice(index, index + 7));
   }
 
+  function dayBackground(day: Date) {
+    if (isWeekend(day)) return "bg-zinc-200";
+    if (isSameDay(day, today)) return "bg-blue-50";
+    return day.getMonth() === date.getMonth() ? "bg-white" : "bg-zinc-100";
+  }
+
   return (
     <div role="region" aria-label="Månedskalender" tabIndex={0} className="overflow-x-auto rounded-b-md focus-visible:outline-2 focus-visible:outline-blue-700">
       <table className="w-full min-w-[28rem] table-fixed border-collapse text-sm">
         <caption className="sr-only">{formatMonth(date)}</caption>
         <thead>
           <tr>
-            {WEEKDAYS.map((weekday) => (
-              <th key={weekday} scope="col" className="border-t border-b border-zinc-300 py-3 font-semibold">
+            {WEEKDAYS.map((weekday, index) => (
+              <th
+                key={weekday}
+                scope="col"
+                className={`border-t border-b border-zinc-300 py-2 font-semibold ${index >= 5 ? "bg-zinc-200 text-zinc-600" : "bg-white"}`}
+              >
                 {weekday}
               </th>
             ))}
@@ -30,27 +41,14 @@ export default function MonthView({ date, today }: MonthViewProps) {
           {weeks.map((week) => (
             <tr key={getDateKey(week[0])} className="border-b border-zinc-300 last:border-b-0">
               {week.map((day) => {
-                const isToday = isSameDay(day, today);
                 const isCurrentMonth = day.getMonth() === date.getMonth();
 
                 return (
                   <td
                     key={getDateKey(day)}
-                    className={`h-24 border-r border-zinc-300 p-2 align-top last:border-r-0 sm:h-28 ${
-                      isToday ? "bg-blue-50" : isCurrentMonth ? "bg-white" : "bg-zinc-100"
-                    }`}
+                    className={`h-14 border-r border-zinc-300 p-1.5 text-right align-top last:border-r-0 ${dayBackground(day)}`}
                   >
-                    <time
-                      dateTime={getDateKey(day)}
-                      aria-current={isToday ? "date" : undefined}
-                      className={`ml-auto flex size-8 items-center justify-center rounded-full text-base ${
-                        isToday
-                          ? "bg-blue-700 text-white"
-                          : isCurrentMonth ? "text-zinc-950" : "text-zinc-500"
-                      }`}
-                    >
-                      {day.getDate()}
-                    </time>
+                    <CalendarDate date={day} today={today} muted={!isCurrentMonth} />
                   </td>
                 );
               })}

@@ -52,6 +52,8 @@ services:
         DB_NAME: ${POSTGRES_DB}
         DB_USER: ${POSTGRES_USER}
         DB_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
     # lokalt og lytter inde i containeren. Den vil læse i src, herunder main.ts i backend
     ports:
       - "3000:3000"

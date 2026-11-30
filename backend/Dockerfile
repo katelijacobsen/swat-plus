@@ -16,15 +16,14 @@ ENV NODE_ENV=production
 # -- Hvor henne?
 WORKDIR /app
 # -- Der bliver kopieret fra build
-COPY --from=build
+COPY --from=build /app/package.json /app/package-lock.json ./
 # -- Kør projektet
 RUN npm i
 COPY --from=build /app/dist ./dist
 # -- der bliver tilføjet USER da Node-imaget har allerede indbygget bruger
-# den operettede bruger er ikke root
-USER user
+# den operettede bruger med hjælp fra node-image. Skal hede USER node.
+USER node
 # -- Port
 EXPOSE 3000
-# -- Kommandoer
-CMD ["node", "dist/main.ts"]
-ENTRYPOINT ["top", "-b"]
+# -- Kommandoer, skal være .js ellers looper vores spinner i Docker Desktop
+CMD ["node", "dist/main.js"]

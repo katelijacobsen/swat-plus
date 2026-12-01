@@ -4,6 +4,7 @@ import { DatabaseController } from './database.controller.js';
 
 @Module({
   providers: [DatabaseService],
-  controllers: [DatabaseController]
+  controllers: [DatabaseController],
+  exports: [DatabaseService]
 })
 export class DatabaseModule {}

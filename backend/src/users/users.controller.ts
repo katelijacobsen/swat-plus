@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { UsersService} from "./users.service.js";
 
 @Controller('users')
@@ -10,5 +10,10 @@ export class UsersController {
     // NestJS metoden
     findAll() {
         return this.usersService.findAll();
+    }
+    // Get one user ID
+    @Get(':id')
+    findOne(@Param('id', ParseIntPipe) id: number){
+        return this.usersService.findOne(id)
     }
 }

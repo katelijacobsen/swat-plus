@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import {Injectable, NotFoundException} from '@nestjs/common';
 // Vores service finder data frem
 
 // Dekoratør: vi markerer klassen som NestJS kan oprette og dele ud
@@ -25,5 +25,13 @@ export class UsersService {
     findAll()
     { // klassen's liste vi returnerer
         return this.users
+    }
+    findOne(id: number){
+        const users = this.users.find((user) => user.id === id);
+        // Error besked med NotFoundException fra NestJS i stedet for Error. Default er 404
+        if(!users){
+            throw new NotFoundException(`Could not find user with id ${id}`)
+        }
+        return users
     }
 }

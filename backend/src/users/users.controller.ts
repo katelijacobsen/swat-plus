@@ -29,6 +29,6 @@ export class UsersController {
     update(
         @Param('id', ParseIntPipe) id: number,
         @Body() updateUserDto: UpdateUserDto) {
-        return { id, updateUserDto}
+        return this.usersService.update(id, updateUserDto);
     }
 }

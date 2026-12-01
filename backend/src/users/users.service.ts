@@ -1,5 +1,6 @@
 import {Injectable, NotFoundException} from '@nestjs/common';
 import {CreateUserDto} from "../dto/create-user.dto/create-user.dto.js";
+import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 
 // Vores service finder data frem
 
@@ -50,6 +51,19 @@ export class UsersService {
         // ship it
         this.users.push(user);
 
+        return user;
+    }
+
+    update(id: number, updateUserDto: UpdateUserDto)
+    {   // Definére vores bruger som konstant
+        const user = this.findOne(id);
+        // Hvad vi kan rette
+        user.firstname = updateUserDto.firstname ?? user.firstname;
+        user.lastname = updateUserDto.lastname ?? user.lastname;
+        user.email = updateUserDto.email ?? user.email;
+        user.role = updateUserDto.role ?? user.role;
+
+        // returnér den opdaterede bruger
         return user;
     }
 }

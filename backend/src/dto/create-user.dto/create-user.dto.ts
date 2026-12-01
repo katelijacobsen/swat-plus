@@ -1,16 +1,23 @@
 import {IsEmail, IsIn, IsNotEmpty, IsString, MaxLength} from "class-validator";
+import {Transform} from "class-transformer";
+//Transform kører før reglerne og IsNotEmpty holder øje
+
+const trim_input = ({value}: {value: unknown}) => typeof value === 'string' ? value.trim() : value;
 
 export class CreateUserDto {
+    @Transform(trim_input)
     @IsString()
     @IsNotEmpty()
     @MaxLength(50)
     firstname: string;
 
+    @Transform(trim_input)
     @IsString()
     @IsNotEmpty()
     @MaxLength(50)
     lastname: string;
 
+    @Transform(trim_input)
     @IsEmail()
     @MaxLength(50)
     email: string;

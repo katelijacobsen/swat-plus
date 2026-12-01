@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe, Post, Body, Patch } from '@nestjs/common';
+import {Controller, Get, Param, ParseIntPipe, Post, Body, Patch, Delete, HttpCode} from '@nestjs/common';
 import { UsersService } from "./users.service.js";
 import {CreateUserDto} from "../dto/create-user.dto/create-user.dto.js";
 import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
@@ -8,22 +8,30 @@ import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 export class UsersController {
     // Brug UsersService – dependency injection
     constructor(private readonly usersService: UsersService) {}
+
+
     // Decorator Get: Hvad er det koden bruges til?
     @Get()
     // NestJS metoden
     findAll() {
         return this.usersService.findAll();
     }
+
+
     // Get one user ID
     @Get(':id')
     findOne(@Param('id', ParseIntPipe) id: number){
         return this.usersService.findOne(id)
     }
+
+
     // Create User
     @Post()
     create(@Body() createUserDto: CreateUserDto) {
         return this.usersService.create(createUserDto)
     }
+
+
     // Update User
     @Patch(':id')
     update(
@@ -31,4 +39,14 @@ export class UsersController {
         @Body() updateUserDto: UpdateUserDto) {
         return this.usersService.update(id, updateUserDto);
     }
+
+
+    // Delete user
+    @Delete()
+    @HttpCode(204)
+    remove(@Param('id') id: number){
+        this.usersService.remove(id);
+    }
+
+
 }

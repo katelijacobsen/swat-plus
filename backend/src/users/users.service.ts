@@ -1,4 +1,6 @@
 import {Injectable, NotFoundException} from '@nestjs/common';
+import {CreateUserDto} from "../dto/create-user.dto/create-user.dto.js";
+
 // Vores service finder data frem
 
 // Dekoratør: vi markerer klassen som NestJS kan oprette og dele ud
@@ -22,6 +24,7 @@ export class UsersService {
             role: 'student',
         },
     ];
+    private nextId = 3;
     findAll()
     { // klassen's liste vi returnerer
         return this.users
@@ -33,5 +36,20 @@ export class UsersService {
             throw new NotFoundException(`Could not find user with id ${id}`)
         }
         return users
+    }
+
+    create(createUserDto: CreateUserDto) {
+        // Define the user
+        const user = {
+            id: this.nextId++,
+            firstname: createUserDto.firstname,
+            lastname: createUserDto.lastname,
+            email: createUserDto.email,
+            role: createUserDto.role,
+        }
+        // ship it
+        this.users.push(user);
+
+        return user;
     }
 }

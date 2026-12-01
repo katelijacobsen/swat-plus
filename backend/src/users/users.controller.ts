@@ -42,9 +42,9 @@ export class UsersController {
 
 
     // Delete user
-    @Delete()
+    @Delete(':id')
     @HttpCode(204)
-    remove(@Param('id') id: number){
+    remove(@Param('id', ParseIntPipe) id: number){
         this.usersService.remove(id);
     }
 

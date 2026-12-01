@@ -13,6 +13,8 @@ async function bootstrap() {
   // forbidNonWhitelisted svarer 400 i stedet for at fjerne dem i baggrunden
   // transform hjælper at sende clean value til controlleren
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  // Hooks fra vores service i db'en
+  app.enableShutdownHooks()
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();

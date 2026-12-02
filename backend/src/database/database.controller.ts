@@ -1,13 +1,13 @@
 import {Controller, Get} from '@nestjs/common';
-import {DatabaseService} from "./database.service.js";
+import {DataSource} from "typeorm";
 
 @Controller('health')
 export class DatabaseController {
-    constructor(private readonly databaseService: DatabaseService) {}
+    constructor(private readonly dataSource: DataSource) {}
 
     @Get()
     async check() {
-        const rows = await this.databaseService.query('SELECT * FROM users WHERE deleted_at IS NULL',);
+        const rows = await this.dataSource.query('SELECT * FROM users WHERE deleted_at IS NULL',);
 
         return { database: 'up', users: rows[0].users}
     }

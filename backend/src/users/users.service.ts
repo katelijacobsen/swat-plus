@@ -44,6 +44,8 @@ export class UsersService {
         const users = await this.usersRepository.find({ relations: {role: true },
                                                                     order: {id: 'ASC'}
         });
+
+        return users.map((user) => this.toModel(user));
     }
 
     // Get one user with ID
@@ -55,9 +57,19 @@ export class UsersService {
         if(!user){
             throw new NotFoundException(`Could not find user with id ${id}`)
         }
-        return user
+        return this.toModel(user);
     }
 
+    // Midlertidig kode – fjernes senere ////////////////////////
+    private findHardcoded(id: number){
+        const users = this.users.find((user) => user.id === id && user.deletedAt === null);
+        if(!users){
+            throw new NotFoundException(`Cannot find user id ${id}`)
+        }
+    // Midlertidig kode – fjernes senere ////////////////////////
+
+        return users
+    }
     // create the user
     create(createUserDto: CreateUserDto) {
         // Define the user
@@ -78,7 +90,7 @@ export class UsersService {
     // Update the user
     update(id: number, updateUserDto: UpdateUserDto)
     {   // Definére vores bruger som konstant
-        const user = this.findOne(id);
+        const user = this.findHardcoded(id);
         // Hvad vi kan rette
         user.firstname = updateUserDto.firstname ?? user.firstname;
         user.lastname = updateUserDto.lastname ?? user.lastname;
@@ -91,8 +103,18 @@ export class UsersService {
 
     // delete the user
     remove(id: number){
-        const user = this.findOne(id);
+        const user = this.findHardcoded(id);
 
         user.deletedAt = new Date();
+    }
+
+    private toModel(user: UserEntity): UserModel{
+        return {
+            id: user.id,
+            firstname: user.firstname,
+            lastname: user.lastname,
+            email: user.email,
+            role: user.role.title,
+        }
     }
 }

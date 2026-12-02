@@ -16,6 +16,7 @@ import {readFileSync} from "node:fs";
         // Der bliver nævnt, når den sættes til true retter TypeORM databasen efter klasserne.
         // Skal undersøges nærmer om det alligevel skal skiftes til 'true'.
         synchronize: false,
+        autoLoadEntities: true,
       })
   ]
 })

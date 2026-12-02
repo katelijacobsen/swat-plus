@@ -6,6 +6,7 @@ import {InjectRepository} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
 import {Repository} from "typeorm";
 import {PasswordHasher} from "@nestjs/authentication";
+import { BadRequestException } from "@nestjs/common";
 
 // Vores service finder data frem
 

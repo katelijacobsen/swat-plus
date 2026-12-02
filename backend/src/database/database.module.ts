@@ -8,7 +8,7 @@ import {readFileSync} from "node:fs";
         type: 'postgres',
         host: process.env.DB_HOST,
         port: Number(process.env.DB_PORT),
-        username: process.env.POSTGRES_USER,
+        username: process.env.DB_USER,
         password: readFileSync(process.env.DB_PASSWORD_FILE ?? '', 'utf-8').trim(),
         database: process.env.DB_NAME,
         entities: [],

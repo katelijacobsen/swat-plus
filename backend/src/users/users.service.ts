@@ -2,12 +2,19 @@ import {Injectable, NotFoundException} from '@nestjs/common';
 import {CreateUserDto} from "../dto/create-user.dto/create-user.dto.js";
 import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 import {UserModel} from "./user.model.js";
+import {InjectRepository} from "@nestjs/typeorm";
+import {UserEntity} from "./user.entity.js";
+import {Repository} from "typeorm";
 
 // Vores service finder data frem
 
 // Dekoratør: vi markerer klassen som NestJS kan oprette og dele ud
 @Injectable()
 export class UsersService {
+    constructor(@InjectRepository(UserEntity)
+        private readonly usersRepository: Repository<UserEntity> ) {}
+
+
     // Vi giver kun service tilladelse til at bruge listen direkte
     // med readonly kan der ikke skiftes ud med en ny liste
     private readonly users: UserModel[] =
@@ -32,19 +39,23 @@ export class UsersService {
     ];
     private nextId = 3;
     // Get all the user
-    findAll()
-    { // klassen's liste vi returnerer
-        return this.users.filter((user) => user.deletedAt === null);
+    async findAll()
+    {
+        const users = await this.usersRepository.find({ relations: {role: true },
+                                                                    order: {id: 'ASC'}
+        });
     }
 
     // Get one user with ID
-    findOne(id: number){
-        const users = this.users.find((user) => user.id === id && user.deletedAt === null);
+    async findOne(id: number){
+        const user = await this.usersRepository.findOne({ where: { id },
+                                                                          relations: {role: true }
+        });
         // Error besked med NotFoundException fra NestJS i stedet for Error. Default er 404
-        if(!users){
+        if(!user){
             throw new NotFoundException(`Could not find user with id ${id}`)
         }
-        return users
+        return user
     }
 
     // create the user

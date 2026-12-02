@@ -5,6 +5,7 @@ import {UserModel} from "./user.model.js";
 import {InjectRepository} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
 import {Repository} from "typeorm";
+import {PasswordHasher} from "@nestjs/authentication";
 
 // Vores service finder data frem
 
@@ -13,6 +14,7 @@ import {Repository} from "typeorm";
 export class UsersService {
     constructor(@InjectRepository(UserEntity)
         private readonly usersRepository: Repository<UserEntity> ) {}
+        private readonly passwordHasher = new PasswordHasher();
 
 
     // Vi giver kun service tilladelse til at bruge listen direkte
@@ -71,7 +73,7 @@ export class UsersService {
         return users
     }
     // create the user
-    create(createUserDto: CreateUserDto) {
+    async create(createUserDto: CreateUserDto) {
         // Define the user
         const user = {
             id: this.nextId++,
@@ -79,6 +81,7 @@ export class UsersService {
             lastname: createUserDto.lastname,
             email: createUserDto.email,
             role: createUserDto.role,
+            hashedPassword: await this.passwordHasher.hash(createUserDto.password),
             deletedAt: null,
         }
         // ship it

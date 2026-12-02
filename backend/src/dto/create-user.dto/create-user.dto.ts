@@ -1,4 +1,4 @@
-import {IsEmail, IsIn, IsNotEmpty, IsString, MaxLength} from "class-validator";
+import {IsEmail, IsIn, IsNotEmpty, IsString, MaxLength, MinLength} from "class-validator";
 import {Transform} from "class-transformer";
 //Transform kører før reglerne og IsNotEmpty holder øje
 
@@ -24,4 +24,9 @@ export class CreateUserDto {
 
     @IsIn(['admin', 'coordinator', 'tutor', 'lector', 'student'])
     role: string;
+
+    @IsString()
+    @MinLength(12)
+    @MaxLength(128)
+    password: string;
 }

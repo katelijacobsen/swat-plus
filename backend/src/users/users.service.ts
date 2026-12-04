@@ -1,20 +1,26 @@
-import {Injectable, NotFoundException} from '@nestjs/common';
 import {CreateUserDto} from "../dto/create-user.dto/create-user.dto.js";
 import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 import {UserModel} from "./user.model.js";
 import {InjectRepository} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
-import {MoreThan, Repository} from "typeorm";
+import {MoreThan, Repository, QueryFailedError} from "typeorm";
 import {PasswordHasher} from "@nestjs/authentication";
-import { BadRequestException } from "@nestjs/common";
+import { RoleEntity } from "../roles/role.entity.js";
+import {BadRequestException, ConflictException, Injectable, NotFoundException} from "@nestjs/common";
+import { DatabaseError} from "pg";
+
 
 // Vores service finder data frem
 
 // Dekoratør: vi markerer klassen som NestJS kan oprette og dele ud
 @Injectable()
 export class UsersService {
-    constructor(@InjectRepository(UserEntity)
-        private readonly usersRepository: Repository<UserEntity> ) {}
+    constructor(
+        @InjectRepository(UserEntity)
+        private readonly usersRepository: Repository<UserEntity>,
+        @InjectRepository(RoleEntity)
+        private readonly rolesRepository: Repository<RoleEntity>,
+        ) {}
         private readonly passwordHasher = new PasswordHasher();
 
 
@@ -40,7 +46,6 @@ export class UsersService {
             deletedAt: null,
         },
     ];
-    private nextId = 3;
     // Get all the user
     async findAll(limit: number, after: number)
     { // definére køen
@@ -78,20 +83,33 @@ export class UsersService {
     }
     // create the user
     async create(createUserDto: CreateUserDto) {
-        // Define the user
-        const user = {
-            id: this.nextId++,
+        // Laver en konstant for at finde rollen ud fra titlen
+        const role = await this.rolesRepository.findOneBy({ title: createUserDto.role})
+        // Hvis rollen ikke kan findes
+        if(!role){
+            throw new BadRequestException(`Could not identify role ${createUserDto.role}`)
+        }
+        // Define the user (objekt)
+        const user = this.usersRepository.create({
             firstname: createUserDto.firstname,
             lastname: createUserDto.lastname,
             email: createUserDto.email,
-            role: createUserDto.role,
+            role,
             hashedPassword: await this.passwordHasher.hash(createUserDto.password),
-            deletedAt: null,
-        }
-        // ship it
-        this.users.push(user);
+        });
 
-        return user;
+        try {
+            // check om email ikke er allerede i db'en
+            const save = await this.usersRepository.save(user);
+            return this.toModel(save);
+        } catch (error) {
+            if(
+                error instanceof QueryFailedError &&
+                error.driverError instanceof DatabaseError &&
+                error.driverError.constraint === 'users_email_unique'
+            )
+            throw new ConflictException(`Email is already in use`);
+        }
     }
 
     // Update the user

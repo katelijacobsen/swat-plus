@@ -42,6 +42,7 @@ services:
     networks:
       - backend_net
   backend:
+    image: ghcr.io/katelijacobsen/swat-plus-backend:latest
     build:
       context: ./backend
       dockerfile: ../Dockerfile

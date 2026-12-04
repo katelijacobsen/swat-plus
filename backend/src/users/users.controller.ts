@@ -1,20 +1,20 @@
-import {Controller, Get, Param, ParseIntPipe, Post, Body, Patch, Delete, HttpCode} from '@nestjs/common';
+import {Controller, Get, Param, ParseIntPipe, Post, Body, Patch, Delete, HttpCode, Query} from '@nestjs/common';
 import { UsersService } from "./users.service.js";
 import {CreateUserDto} from "../dto/create-user.dto/create-user.dto.js";
 import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
-
+import { ListUsersQueryDto } from "../dto/list-users-query.dto/list-users-query.dto.js";
 
 @Controller('users')
 export class UsersController {
     // Brug UsersService – dependency injection
     constructor(private readonly usersService: UsersService) {}
 
-
     // Decorator Get: Hvad er det koden bruges til?
     @Get()
     // NestJS metoden
-    findAll() {
-        return this.usersService.findAll();
+    // Henter vores Query
+    findAll(@Query() query: ListUsersQueryDto) {
+        return this.usersService.findAll(query.limit, query.after);
     }
 
 

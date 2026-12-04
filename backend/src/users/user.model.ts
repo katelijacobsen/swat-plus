@@ -4,5 +4,5 @@ export class UserModel {
     lastname: string;
     email: string;
     role: string;
-    deletedAt: Date | null;
+    deletedAt?: Date | null;
 }

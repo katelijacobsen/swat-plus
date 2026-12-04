@@ -4,7 +4,7 @@ import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 import {UserModel} from "./user.model.js";
 import {InjectRepository} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
-import {Repository} from "typeorm";
+import {MoreThan, Repository} from "typeorm";
 import {PasswordHasher} from "@nestjs/authentication";
 import { BadRequestException } from "@nestjs/common";
 
@@ -42,10 +42,13 @@ export class UsersService {
     ];
     private nextId = 3;
     // Get all the user
-    async findAll()
-    {
-        const users = await this.usersRepository.find({ relations: {role: true },
-                                                                    order: {id: 'ASC'}
+    async findAll(limit: number, after: number)
+    { // definére køen
+        const users = await this.usersRepository.find({
+            where: {id: MoreThan(after)},
+            relations: {role: true },
+            order: {id: 'ASC'},
+            take: limit
         });
 
         return users.map((user) => this.toModel(user));

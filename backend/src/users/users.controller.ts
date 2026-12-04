@@ -12,10 +12,9 @@ export class UsersController {
     // Decorator Get: Hvad er det koden bruges til?
     @Get()
     // NestJS metoden
-    findAll() {
-        return this.usersService.findAll(@Query() query: ListUsersQueryDto) {
-            return this.usersService.findAll(query.limit, query.after);
-        };
+    // Henter vores Query
+    findAll(@Query() query: ListUsersQueryDto) {
+        return this.usersService.findAll(query.limit, query.after);
     }
 
 

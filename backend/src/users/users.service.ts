@@ -4,8 +4,7 @@ import {UserModel} from "./user.model.js";
 import {InjectRepository} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
 import {IsNull, MoreThan, Repository, QueryFailedError} from "typeorm";
-import {PasswordHasher} from "@nestjs/authentication";
-import { RoleEntity } from "../roles/role.entity.js";
+import { PasswordHasher } from "@nestjs/authentication";
 import {BadRequestException, ConflictException, Injectable, NotFoundException} from "@nestjs/common";
 import { DatabaseError} from "pg";
 
@@ -18,8 +17,6 @@ export class UsersService {
     constructor(
         @InjectRepository(UserEntity)
         private readonly usersRepository: Repository<UserEntity>,
-        @InjectRepository(RoleEntity)
-        private readonly rolesRepository: Repository<RoleEntity>,
     ) {}
 
     private readonly passwordHasher = new PasswordHasher();
@@ -28,7 +25,6 @@ export class UsersService {
     async findAll(limit: number, after: number) { // definére køen
         const users = await this.usersRepository.find({
             where: {id: MoreThan(after)},
-            //relations: {role: true},
             order: {id: 'ASC'},
             take: limit
         });

@@ -6,18 +6,21 @@ Schema built from **"Database Diagram"** in the FigJam board *Database*.
 |---|---|
 | `01_schema.sql` | Creates the enum types, tables, keys, indexes and `updated_at` triggers. Drops and recreates every SWAT+ object, so it can be re-run, but all data is lost. |
 | `02_seed.sql` | Lookup data only: `competences`. No personal data. |
+| `03_app_role.sql` | Creates the role `swat_app`, which the backend logs in with, and gives it `SELECT`, `INSERT` and `UPDATE` on `users` only. Reads its password from the Docker secret `app_db_password`. Can be re-run. |
 
 ## How it runs
 
-- **New, empty Docker volume:** the `postgres` service in `compose.yaml` runs the files in this folder in name order (`01`, then `02`) on its first start.
-- **Existing database:** run the files yourself, `01_schema.sql` first, then `02_seed.sql`. Either from the project root:
+- **New, empty Docker volume:** the `postgres` service in `compose.yaml` runs the files in this folder in name order (`01`, `02`, then `03`) on its first start.
+- **Existing database:** run the files yourself, in the same order, from the project root:
 
   ```bash
   docker exec swat-plus psql -U admin -d postgres -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/01_schema.sql
   docker exec swat-plus psql -U admin -d postgres -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/02_seed.sql
+  docker exec swat-plus psql -U admin -d postgres -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/03_app_role.sql
   ```
 
-  or in DataGrip with a PostgreSQL data source on `127.0.0.1:5433`, database `postgres`, user `admin`: right-click the file → **Run**.
+  `01` and `02` can also run in DataGrip (data source on `127.0.0.1:5433`, database `postgres`, user `admin`: right-click the file → **Run**). `03` cannot: it uses psql commands (`\set`, `\if`), which DataGrip does not run.
+- **After re-running `01_schema.sql`, run `03_app_role.sql` again.** Privileges belong to the table, so when `01` re-creates `users`, `swat_app` loses them.
 
 ## Tables and types
 

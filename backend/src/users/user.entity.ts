@@ -1,6 +1,6 @@
 import {Column, DeleteDateColumn, Entity, PrimaryGeneratedColumn} from "typeorm";
 //roles
-export const USER_TYPES = ['admin', 'coordinator', 'tutor', 'lector', 'student'];
+export const USER_TYPES = ['admin', 'coordinator', 'tutor', 'lector', 'student'] as const;
 
 export type UserType = (typeof USER_TYPES) [number];
 

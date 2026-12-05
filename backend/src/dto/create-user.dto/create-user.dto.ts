@@ -1,6 +1,6 @@
 import {IsEmail, IsIn, IsNotEmpty, IsString, MaxLength, MinLength} from "class-validator";
 import {Transform} from "class-transformer";
-import {USER_TYPES} from "../../users/user.entity.js";
+import {USER_TYPES, type UserType} from "../../users/user.entity.js";
 
 
 //Transform kører før reglerne og IsNotEmpty holder øje
@@ -26,7 +26,7 @@ export class CreateUserDto {
     email: string;
 
     @IsIn(USER_TYPES)
-    role: string;
+    role: UserType;
 
     @IsString()
     @MinLength(12)

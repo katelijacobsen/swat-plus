@@ -38,6 +38,7 @@ services:
     # den bliver tilgængelig fra den sti vi har beskrevet i POSTGRES_PASSWORD_FILE (linje 32)
     secrets:
       - postgres_password
+      - app_db_password
     # DB'en er kun på det internet netværk sammen med backend
     networks:
       - backend_net
@@ -79,5 +80,7 @@ volumes:
 # Password, som ikke må committes
 # Filen må KUN INDEHOLDE selve password
 secrets:
+  app_db_password:
+    file: ./secrets/app_db_password.txt
   postgres_password:
     file: ./secrets/postgres_password.txt

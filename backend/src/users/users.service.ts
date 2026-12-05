@@ -36,7 +36,6 @@ export class UsersService {
     async findOne(id: number) {
         const user = await this.usersRepository.findOne({
             where: {id},
-            //relations: {role: true}
         });
         // Error besked med NotFoundException fra NestJS i stedet for Error. Default er 404
         if (!user) {

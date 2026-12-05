@@ -52,7 +52,7 @@ services:
         DB_HOST: postgres
         DB_PORT: 5432
         DB_NAME: ${POSTGRES_DB}
-        DB_USER: swat_admin
+        DB_USER: swat_app
         DB_PASSWORD_FILE: /run/secrets/app_db_password
     secrets:
       - app_db_password

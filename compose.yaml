@@ -54,8 +54,10 @@ services:
         DB_NAME: ${POSTGRES_DB}
         DB_USER: swat_app
         DB_PASSWORD_FILE: /run/secrets/app_db_password
+        JWT_SECRET_FILE: /run/secrets/jwt_secret
     secrets:
       - app_db_password
+      - jwt_secret
     # Lokalt og lytter inde i containeren. Den vil læse i src, herunder main.ts i backend
     ports:
       - "3000:3000"
@@ -84,3 +86,5 @@ secrets:
     file: ./secrets/app_db_password.txt
   postgres_password:
     file: ./secrets/postgres_password.txt
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt

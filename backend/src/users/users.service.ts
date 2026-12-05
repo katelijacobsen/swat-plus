@@ -28,7 +28,7 @@ export class UsersService {
     async findAll(limit: number, after: number) { // definére køen
         const users = await this.usersRepository.find({
             where: {id: MoreThan(after)},
-            relations: {role: true},
+            //relations: {role: true},
             order: {id: 'ASC'},
             take: limit
         });
@@ -40,7 +40,7 @@ export class UsersService {
     async findOne(id: number) {
         const user = await this.usersRepository.findOne({
             where: {id},
-            relations: {role: true}
+            //relations: {role: true}
         });
         // Error besked med NotFoundException fra NestJS i stedet for Error. Default er 404
         if (!user) {
@@ -51,18 +51,12 @@ export class UsersService {
 
     // create the user
     async create(createUserDto: CreateUserDto) {
-        // Laver en konstant for at finde rollen ud fra titlen
-        const role = await this.rolesRepository.findOneBy({title: createUserDto.role})
-        // Hvis rollen ikke kan findes
-        if (!role) {
-            throw new BadRequestException(`Could not identify role ${createUserDto.role}`)
-        }
         // Define the user (objekt)
         const user = this.usersRepository.create({
             firstname: createUserDto.firstname,
             lastname: createUserDto.lastname,
             email: createUserDto.email,
-            role,
+            role: createUserDto.role,
             hashedPassword: await this.passwordHasher.hash(createUserDto.password),
         });
 
@@ -80,25 +74,14 @@ export class UsersService {
 
     // Update the user
     async update(id: number, updateUserDto: UpdateUserDto) {
-        // tutor er vores role og vores titel i vores db. Resten er felter, der kan gemmes direkte
-        const {role, ...fields} = updateUserDto;
-        const changes: Partial<UserEntity> = {...fields};
-
-        if (role !== undefined) {
-            const roleEntity = await this.rolesRepository.findOneBy({title: role});
-            if (!roleEntity) {
-                throw new BadRequestException(`Could not identify role ${role}`);
-            }
-            changes.role = roleEntity;
-        }
         // PATCH uden felter. Intet at opdatere
-        if (Object.keys(changes).length === 0) {
+        if (Object.keys(updateUserDto).length === 0) {
             throw new BadRequestException('Nothing to update');
         }
 
         try {
             // UPDATE på en aktiv bruger (deleted_at IS NULL)
-            const result = await this.usersRepository.update({id, deletedAt: IsNull()}, changes);
+            const result = await this.usersRepository.update({id, deletedAt: IsNull()}, updateUserDto);
             if (!result.affected) {
                 throw new NotFoundException(`Could not find user with id ${id}`);
             }
@@ -135,7 +118,7 @@ export class UsersService {
             firstname: user.firstname,
             lastname: user.lastname,
             email: user.email,
-            role: user.role.title,
+            role: user.role,
         }
     }
 }

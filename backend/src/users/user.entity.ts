@@ -1,5 +1,8 @@
-import {Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn} from "typeorm";
-import {RoleEntity} from "../roles/role.entity.js";
+import {Column, DeleteDateColumn, Entity, PrimaryGeneratedColumn} from "typeorm";
+//roles
+export const USER_TYPES = ['admin', 'coordinator', 'tutor', 'lector', 'student'];
+
+export type UserType = (typeof USER_TYPES) [number];
 
 @Entity('users')
 export class UserEntity {
@@ -18,9 +21,8 @@ export class UserEntity {
     @Column({name: 'hashed_password', select: false})
     hashedPassword: string;
 
-    @ManyToOne(() => RoleEntity)
-    @JoinColumn({name: 'user_type_fk'})
-    role: RoleEntity;
+    @Column({name: 'user_type', type: 'enum', enum: USER_TYPES, enumName: 'user_type' })
+    role: UserType;
 
     @DeleteDateColumn({name: 'deleted_at'})
     deletedAt: Date | null;

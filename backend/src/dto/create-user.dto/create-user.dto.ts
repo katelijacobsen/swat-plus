@@ -1,5 +1,8 @@
 import {IsEmail, IsIn, IsNotEmpty, IsString, MaxLength, MinLength} from "class-validator";
 import {Transform} from "class-transformer";
+import {USER_TYPES} from "../../users/user.entity.js";
+
+
 //Transform kører før reglerne og IsNotEmpty holder øje
 
 const trim_input = ({value}: {value: unknown}) => typeof value === 'string' ? value.trim() : value;
@@ -22,7 +25,7 @@ export class CreateUserDto {
     @MaxLength(50)
     email: string;
 
-    @IsIn(['admin', 'coordinator', 'tutor', 'lector', 'student'])
+    @IsIn(USER_TYPES)
     role: string;
 
     @IsString()

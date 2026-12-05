@@ -1,8 +1,8 @@
 -- =====================================================================
 -- SWAT+ — PostgreSQL schema
--- Built from "Database Diagram (1)" in the FigJam board
--- "Development Enviroments". Run on a fresh database (e.g. swat_plus).
--- Safe to re-run: it drops and recreates every SWAT+ object.
+-- Built from "Database Diagram" in the FigJam board "Database".
+-- Safe to re-run: it drops and recreates every SWAT+ object,
+-- so all data in these tables is lost.
 -- =====================================================================
 
 BEGIN;
@@ -18,29 +18,22 @@ DROP TABLE IF EXISTS bookings               CASCADE;
 DROP TABLE IF EXISTS shifts                 CASCADE;
 DROP TABLE IF EXISTS competences            CASCADE;
 DROP TABLE IF EXISTS users                  CASCADE;
-DROP TABLE IF EXISTS permissions_roles      CASCADE;
-DROP TABLE IF EXISTS permissions            CASCADE;
-DROP TABLE IF EXISTS roles                  CASCADE;
-DROP TABLE IF EXISTS status                 CASCADE;
+
+DROP TYPE IF EXISTS queue_status;
+DROP TYPE IF EXISTS booking_status;
+DROP TYPE IF EXISTS shift_status;
+DROP TYPE IF EXISTS user_type;
+
+-- Objects from the previous design (lookup tables instead of enums)
+DROP TABLE IF EXISTS permissions_roles CASCADE;
+DROP TABLE IF EXISTS permissions       CASCADE;
+DROP TABLE IF EXISTS roles             CASCADE;
+DROP TABLE IF EXISTS status            CASCADE;
+DROP FUNCTION IF EXISTS swat_uuid_v7();
 
 -- ---------------------------------------------------------------------
 -- Helpers
 -- ---------------------------------------------------------------------
-
--- "uuid 7" from the diagram. PostgreSQL 18 has uuidv7() built in;
--- this function gives the same time-ordered UUIDv7 on PostgreSQL 13+.
-CREATE OR REPLACE FUNCTION swat_uuid_v7() RETURNS uuid
-LANGUAGE sql VOLATILE AS $$
-  SELECT encode(
-           set_bit(
-             set_bit(
-               overlay(uuid_send(gen_random_uuid())
-                       PLACING substring(int8send(floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint) FROM 3)
-                       FROM 1 FOR 6),
-               52, 1),
-             53, 1),
-           'hex')::uuid;
-$$;
 
 -- Keeps updated_at current on every UPDATE.
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS trigger
@@ -52,38 +45,22 @@ END;
 $$;
 
 -- ---------------------------------------------------------------------
--- Lookup tables
+-- Enum types: fixed lists from the diagram
 -- ---------------------------------------------------------------------
 
--- status: shared by shifts, bookings and queues
-CREATE TABLE status (
-  id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  title varchar(20) NOT NULL UNIQUE
-);
+-- What a user is. The Policies matrix (what each role may do) is checked in the backend.
+CREATE TYPE user_type      AS ENUM ('admin', 'coordinator', 'tutor', 'lector', 'student');
+CREATE TYPE shift_status   AS ENUM ('unassigned', 'pending', 'declined', 'confirmed');
+CREATE TYPE booking_status AS ENUM ('pending', 'declined', 'confirmed');
+CREATE TYPE queue_status   AS ENUM ('pending', 'declined', 'confirmed', 'done');
 
--- roles: admin, coordinator, student, lector, tutor
-CREATE TABLE roles (
-  id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  title varchar(15) NOT NULL UNIQUE
-);
-
--- permissions: what a role may do (edit shifts, swap shifts, ...)
-CREATE TABLE permissions (
-  id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  title varchar(15) NOT NULL UNIQUE
-);
-
--- Junction: one role has many permissions, one permission belongs to many roles
-CREATE TABLE permissions_roles (
-  id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  permission_fk integer NOT NULL REFERENCES permissions (id) ON DELETE CASCADE,
-  role_fk       integer NOT NULL REFERENCES roles (id)       ON DELETE CASCADE,
-  UNIQUE (permission_fk, role_fk)
-);
+-- ---------------------------------------------------------------------
+-- Lookup table
+-- ---------------------------------------------------------------------
 
 -- competences: what a SWAT tutor can help with (Git, Figma, ...)
 CREATE TABLE competences (
-  id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  id    integer     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   title varchar(20) NOT NULL UNIQUE
 );
 
@@ -92,65 +69,67 @@ CREATE TABLE competences (
 -- ---------------------------------------------------------------------
 
 -- users: students, SWAT tutors, the coordinator, lecturers and the admin.
--- The role decides what each user can see and do, so moving the
--- coordinator role to another tutor is one UPDATE of user_type_fk and
--- keeps all of that user's rows.
+-- Moving the coordinator role to another tutor is one UPDATE of user_type.
 CREATE TABLE users (
-  id              integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  uuid            uuid        NOT NULL DEFAULT swat_uuid_v7() UNIQUE,
-  user_type_fk    integer     NOT NULL REFERENCES roles (id),
-  firstname       varchar(50) NOT NULL,
-  lastname        varchar(50) NOT NULL,
-  email           varchar(50) NOT NULL,
-  hashed_password text        NOT NULL,  -- diagram says varchar(12); a bcrypt/argon2 hash is 60–100 chars
+  id              integer      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  uuid            uuid         NOT NULL DEFAULT uuidv7() UNIQUE,  -- uuidv7() is built into PostgreSQL 18
+  user_type       user_type    NOT NULL,
+  firstname       varchar(50)  NOT NULL,
+  lastname        varchar(50)  NOT NULL,
+  created_at      timestamptz  NOT NULL DEFAULT now(),
+  updated_at      timestamptz  NOT NULL DEFAULT now(),
+  deleted_at      timestamptz,                                    -- soft delete
+  email           varchar(50)  NOT NULL,
+  hashed_password varchar(255) NOT NULL,
   mobile_number   varchar(8),
-  created_at      timestamptz NOT NULL DEFAULT now(),
-  updated_at      timestamptz NOT NULL DEFAULT now(),
-  deleted_at      timestamptz             -- soft delete
+  CONSTRAINT users_mobile_number_8_digits CHECK (mobile_number ~ '^[0-9]{8}$')
 );
 
--- Unique key on email (case-insensitive) among users who are not deleted
+-- Unique email (case-insensitive) among users who are not deleted.
+-- The backend recognises this name and answers 409.
 CREATE UNIQUE INDEX users_email_unique ON users (lower(email)) WHERE deleted_at IS NULL;
-CREATE INDEX users_user_type_fk_idx ON users (user_type_fk);
 
 CREATE TABLE shifts (
-  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  status_fk   integer     NOT NULL REFERENCES status (id),
-  starting_at timestamptz NOT NULL,
-  ending_at   timestamptz NOT NULL,
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  updated_at  timestamptz NOT NULL DEFAULT now(),
+  id          integer      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  status      shift_status NOT NULL DEFAULT 'unassigned',
+  starting_at timestamptz  NOT NULL,
+  ending_at   timestamptz  NOT NULL,
+  created_at  timestamptz  NOT NULL DEFAULT now(),
+  updated_at  timestamptz  NOT NULL DEFAULT now(),
   deleted_at  timestamptz,
   CONSTRAINT shifts_end_after_start CHECK (ending_at > starting_at)
 );
 CREATE INDEX shifts_starting_at_idx ON shifts (starting_at);
 
--- bookings: a lecturer books SWAT tutors for a class
+-- bookings: a lecturer books SWAT tutors for a class during one shift
 CREATE TABLE bookings (
-  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  id         integer        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   room       varchar(10),
-  status_fk  integer     NOT NULL REFERENCES status (id),
-  material   text,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  deleted_at timestamptz
+  lector_fk  integer        NOT NULL REFERENCES users (id),
+  shift_fk   integer        NOT NULL REFERENCES shifts (id),
+  status     booking_status NOT NULL DEFAULT 'pending',
+  created_at timestamptz    NOT NULL DEFAULT now(),
+  updated_at timestamptz    NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  material   text
 );
+CREATE INDEX bookings_lector_fk_idx ON bookings (lector_fk);
+CREATE INDEX bookings_shift_fk_idx  ON bookings (shift_fk);
 
 -- queues: one row each time a student joins the digital queue.
 -- Two foreign keys to users: the student, and the tutor who helps (NULL until assigned).
 CREATE TABLE queues (
-  id                     integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  id                     integer      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   student_fk             integer      NOT NULL REFERENCES users (id),
   assigned_swat_tutor_fk integer      REFERENCES users (id),
   info                   varchar(200),
-  status_fk              integer      NOT NULL REFERENCES status (id),
+  status                 queue_status NOT NULL DEFAULT 'pending',
   created_at             timestamptz  NOT NULL DEFAULT now(),
   updated_at             timestamptz  NOT NULL DEFAULT now(),
   deleted_at             timestamptz
 );
-CREATE INDEX queues_student_fk_idx ON queues (student_fk);
+CREATE INDEX queues_student_fk_idx             ON queues (student_fk);
 CREATE INDEX queues_assigned_swat_tutor_fk_idx ON queues (assigned_swat_tutor_fk);
-CREATE INDEX queues_status_fk_idx ON queues (status_fk);
 
 -- ---------------------------------------------------------------------
 -- Junction tables
@@ -173,17 +152,14 @@ CREATE TABLE swat_tutor_shift (
 );
 CREATE INDEX swat_tutor_shift_shift_fk_idx ON swat_tutor_shift (shift_fk);
 
--- Links a booking to the lecturer who made it, the SWAT tutor(s) and the shift
+-- One booking has many SWAT tutors; one SWAT tutor has many bookings
 CREATE TABLE users_booking (
   id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   booking_fk    integer NOT NULL REFERENCES bookings (id) ON DELETE CASCADE,
   swat_tutor_fk integer NOT NULL REFERENCES users (id),
-  shift_fk      integer NOT NULL REFERENCES shifts (id),
-  lector_fk     integer NOT NULL REFERENCES users (id),
   UNIQUE (booking_fk, swat_tutor_fk)
 );
-CREATE INDEX users_booking_shift_fk_idx ON users_booking (shift_fk);
-CREATE INDEX users_booking_lector_fk_idx ON users_booking (lector_fk);
+CREATE INDEX users_booking_swat_tutor_fk_idx ON users_booking (swat_tutor_fk);
 
 -- ---------------------------------------------------------------------
 -- updated_at triggers

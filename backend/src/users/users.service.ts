@@ -3,7 +3,7 @@ import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 import {UserModel} from "./user.model.js";
 import {InjectRepository} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
-import {IsNull, MoreThan, Repository, QueryFailedError} from "typeorm";
+import {IsNull, MoreThan, Repository, QueryFailedError, UpdateResult} from "typeorm";
 import { PasswordHasher } from "@nestjs/authentication";
 import {BadRequestException, ConflictException, Injectable, NotFoundException} from "@nestjs/common";
 import { DatabaseError} from "pg";
@@ -74,17 +74,18 @@ export class UsersService {
             throw new BadRequestException('Nothing to update');
         }
 
+        let result: UpdateResult;
         try {
-            // UPDATE på en aktiv bruger (deleted_at IS NULL)
-            const result = await this.usersRepository.update({id, deletedAt: IsNull()}, updateUserDto);
-            if (!result.affected) {
-                throw new NotFoundException(`Could not find user with id ${id}`);
-            }
+            result = await this.usersRepository.update({id, deletedAt: IsNull()}, updateUserDto);
         } catch (error) {
             if (this.isEmailTaken(error)) {
                 throw new ConflictException(`Email is already in use`);
             }
             throw error;
+        }
+
+        if (!result.affected) {
+            throw new NotFoundException(`Could not find user with id ${id}`);
         }
         // Henter brugeren igen med rollen, så svaret
         //her får vi GET /users/:id

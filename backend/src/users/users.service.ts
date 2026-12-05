@@ -3,7 +3,7 @@ import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 import {UserModel} from "./user.model.js";
 import {InjectRepository} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
-import {MoreThan, Repository, QueryFailedError} from "typeorm";
+import {IsNull, MoreThan, Repository, QueryFailedError} from "typeorm";
 import {PasswordHasher} from "@nestjs/authentication";
 import { RoleEntity } from "../roles/role.entity.js";
 import {BadRequestException, ConflictException, Injectable, NotFoundException} from "@nestjs/common";
@@ -20,38 +20,15 @@ export class UsersService {
         private readonly usersRepository: Repository<UserEntity>,
         @InjectRepository(RoleEntity)
         private readonly rolesRepository: Repository<RoleEntity>,
-        ) {}
-        private readonly passwordHasher = new PasswordHasher();
+    ) {}
 
+    private readonly passwordHasher = new PasswordHasher();
 
-    // Vi giver kun service tilladelse til at bruge listen direkte
-    // med readonly kan der ikke skiftes ud med en ny liste
-    private readonly users: UserModel[] =
-        [
-            // The array of objects overrides the model for now
-        {
-            id: 1,
-            firstname: 'A',
-            lastname: 'B',
-            email: 'a@b.com',
-            role: 'admin',
-            deletedAt: null,
-        },
-        {
-            id: 2,
-            firstname: 'C',
-            lastname: 'D',
-            email: 'c@d.com',
-            role: 'student',
-            deletedAt: null,
-        },
-    ];
     // Get all the user
-    async findAll(limit: number, after: number)
-    { // definére køen
+    async findAll(limit: number, after: number) { // definére køen
         const users = await this.usersRepository.find({
             where: {id: MoreThan(after)},
-            relations: {role: true },
+            relations: {role: true},
             order: {id: 'ASC'},
             take: limit
         });
@@ -60,33 +37,24 @@ export class UsersService {
     }
 
     // Get one user with ID
-    async findOne(id: number){
-        const user = await this.usersRepository.findOne({ where: { id },
-                                                                          relations: {role: true }
+    async findOne(id: number) {
+        const user = await this.usersRepository.findOne({
+            where: {id},
+            relations: {role: true}
         });
         // Error besked med NotFoundException fra NestJS i stedet for Error. Default er 404
-        if(!user){
+        if (!user) {
             throw new NotFoundException(`Could not find user with id ${id}`)
         }
         return this.toModel(user);
     }
 
-    // Midlertidig kode – fjernes senere ////////////////////////
-    private findHardcoded(id: number){
-        const users = this.users.find((user) => user.id === id && user.deletedAt === null);
-        if(!users){
-            throw new NotFoundException(`Cannot find user id ${id}`)
-        }
-    // Midlertidig kode – fjernes senere ////////////////////////
-
-        return users
-    }
     // create the user
     async create(createUserDto: CreateUserDto) {
         // Laver en konstant for at finde rollen ud fra titlen
-        const role = await this.rolesRepository.findOneBy({ title: createUserDto.role})
+        const role = await this.rolesRepository.findOneBy({title: createUserDto.role})
         // Hvis rollen ikke kan findes
-        if(!role){
+        if (!role) {
             throw new BadRequestException(`Could not identify role ${createUserDto.role}`)
         }
         // Define the user (objekt)
@@ -103,36 +71,64 @@ export class UsersService {
             const save = await this.usersRepository.save(user);
             return this.toModel(save);
         } catch (error) {
-            if(
-                error instanceof QueryFailedError &&
-                error.driverError instanceof DatabaseError &&
-                error.driverError.constraint === 'users_email_unique'
-            )
-            throw new ConflictException(`Email is already in use`);
+            if (this.isEmailTaken(error)) {
+                throw new ConflictException('Email already taken')
+            }
+            throw error
         }
     }
 
     // Update the user
-    update(id: number, updateUserDto: UpdateUserDto)
-    {   // Definére vores bruger som konstant
-        const user = this.findHardcoded(id);
-        // Hvad vi kan rette
-        user.firstname = updateUserDto.firstname ?? user.firstname;
-        user.lastname = updateUserDto.lastname ?? user.lastname;
-        user.email = updateUserDto.email ?? user.email;
-        user.role = updateUserDto.role ?? user.role;
+    async update(id: number, updateUserDto: UpdateUserDto) {
+        // tutor er vores role og vores titel i vores db. Resten er felter, der kan gemmes direkte
+        const {role, ...fields} = updateUserDto;
+        const changes: Partial<UserEntity> = {...fields};
 
-        // returnér den opdaterede bruger
-        return user;
+        if (role !== undefined) {
+            const roleEntity = await this.rolesRepository.findOneBy({title: role});
+            if (!roleEntity) {
+                throw new BadRequestException(`Could not identify role ${role}`);
+            }
+            changes.role = roleEntity;
+        }
+        // PATCH uden felter. Intet at opdatere
+        if (Object.keys(changes).length === 0) {
+            throw new BadRequestException('Nothing to update');
+        }
+
+        try {
+            // UPDATE på en aktiv bruger (deleted_at IS NULL)
+            const result = await this.usersRepository.update({id, deletedAt: IsNull()}, changes);
+            if (!result.affected) {
+                throw new NotFoundException(`Could not find user with id ${id}`);
+            }
+        } catch (error) {
+            if (this.isEmailTaken(error)) {
+                throw new ConflictException(`Email is already in use`);
+            }
+            throw error;
+        }
+        // Henter brugeren igen med rollen, så svaret
+        //her får vi GET /users/:id
+        return this.findOne(id);
     }
 
     // delete the user
-    remove(id: number){
-        const user = this.findHardcoded(id);
+    // Vælger at lave en soft delete for at gemme historikken, men ikke data af bruger
+    async remove(id: number){
+        // updater deleted_at i db
+        const result = await this.usersRepository.softDelete(id);
 
-        user.deletedAt = new Date();
+        if(!result.affected)
+            throw new NotFoundException(`Cannot find user no. ${id}`)
     }
-
+    private isEmailTaken(error: unknown){
+        return (
+            error instanceof QueryFailedError &&
+            error.driverError instanceof DatabaseError &&
+            error.driverError.constraint === 'users_email_unique'
+        )
+    }
     private toModel(user: UserEntity): UserModel{
         return {
             id: user.id,

@@ -1,7 +1,8 @@
-import {Controller, Get, Param, ParseIntPipe, Post, Body, Patch, Delete, HttpCode, Query} from '@nestjs/common';
+import {Controller, Get, Param, Post, Body, Patch, Delete, HttpCode, Query} from '@nestjs/common';
 import { UsersService } from "./users.service.js";
 import {CreateUserDto} from "../dto/create-user.dto/create-user.dto.js";
 import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
+import { UserParamIdDto } from "../dto/user-param-id.dto/user-id-param.dto.js";
 import { ListUsersQueryDto } from "../dto/list-users-query.dto/list-users-query.dto.js";
 
 @Controller('users')
@@ -20,8 +21,9 @@ export class UsersController {
 
     // Get one user ID
     @Get(':id')
-    findOne(@Param('id', ParseIntPipe) id: number){
-        return this.usersService.findOne(id)
+    findOne(@Param() params: UserParamIdDto){
+        // ændringen her gør at den identificerer brugeren's id ud fra klassen
+        return this.usersService.findOne(params.id)
     }
 
 
@@ -35,17 +37,17 @@ export class UsersController {
     // Update User
     @Patch(':id')
     update(
-        @Param('id', ParseIntPipe) id: number,
+        @Param() param : UserParamIdDto,
         @Body() updateUserDto: UpdateUserDto) {
-        return this.usersService.update(id, updateUserDto);
+        return this.usersService.update(param.id, updateUserDto);
     }
 
 
     // Delete user
     @Delete(':id')
     @HttpCode(204)
-    remove(@Param('id', ParseIntPipe) id: number){
-        this.usersService.remove(id);
+    remove(@Param() param: UserParamIdDto){
+        return this.usersService.remove(param.id);
     }
 
 

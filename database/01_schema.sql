@@ -5,8 +5,6 @@
 -- so all data in these tables is lost.
 -- =====================================================================
 
-BEGIN;
-
 -- ---------------------------------------------------------------------
 -- Clean slate (reverse dependency order)
 -- ---------------------------------------------------------------------
@@ -168,5 +166,3 @@ CREATE TRIGGER users_set_updated_at    BEFORE UPDATE ON users    FOR EACH ROW EX
 CREATE TRIGGER shifts_set_updated_at   BEFORE UPDATE ON shifts   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER bookings_set_updated_at BEFORE UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER queues_set_updated_at   BEFORE UPDATE ON queues   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
-COMMIT;

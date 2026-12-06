@@ -3,5 +3,6 @@
   <component name="SqlDialectMappings">
     <file url="file://$PROJECT_DIR$/database/01_schema.sql" dialect="PostgreSQL" />
     <file url="file://$PROJECT_DIR$/database/02_seed.sql" dialect="PostgreSQL" />
+    <file url="file://$PROJECT_DIR$/database/init/app_role.sql" dialect="GenericSQL" />
   </component>
 </project>

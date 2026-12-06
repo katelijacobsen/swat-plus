@@ -28,7 +28,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       },
       refreshToken: false,
     }),
-    AuthorizationModule,
+    AuthorizationModule.forRoot(),
     UsersModule,
     DatabaseModule,
     HealthModule,

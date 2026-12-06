@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthenticationModule} from "@nestjs/authentication";
+import { AuthorizationModule } from "@nestjs/authorization";
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -7,6 +8,7 @@ import { UsersModule } from './users/users.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { readFileSync} from "node:fs";
+import { AuthModule } from './auth/auth.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -26,9 +28,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       },
       refreshToken: false,
     }),
+    AuthorizationModule,
     UsersModule,
     DatabaseModule,
     HealthModule,
+    AuthModule
   ],
   controllers: [AppController],
   providers: [AppService],

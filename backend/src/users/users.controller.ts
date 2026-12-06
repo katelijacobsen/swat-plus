@@ -4,8 +4,11 @@ import {CreateUserDto} from "../dto/create-user.dto/create-user.dto.js";
 import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 import { UserParamIdDto } from "../dto/user-param-id.dto/user-id-param.dto.js";
 import { ListUsersQueryDto } from "../dto/list-users-query.dto/list-users-query.dto.js";
+import { Can } from "@nestjs/authorization";
+import { UserPolicy } from "./user.policy.js";
 
 @Controller('users')
+@Can(UserPolicy, 'manage')
 export class UsersController {
     // Brug UsersService – dependency injection
     constructor(private readonly usersService: UsersService) {}

@@ -1,15 +1,233 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-eb-violet-50);
+  --foreground: var(--color-eb-violet-950);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+}
+
+/*
+ * Electric Bloom – design tokens fra Figma-filen "Graphic Design" (lokale variabler).
+ * Navn = Figmas Web-kodenavn (codeSyntax) i Tailwinds navnerum,
+ *   fx Figma "primary/default" (Web: --color-primary) -> --color-primary -> bg-primary.
+ * Modes: Color Light = standard, Dark via prefers-color-scheme (nederst).
+ * Typography/Spacing/Component: Mobile -> Desktop flydende med clamp().
+ * Aliaser i Figma er bevaret som var(--…), ikke kopierede hex-værdier.
+ */
+@theme {
+  /* Electric Bloom · Primitives (Figma "violet/50", Web --eb-violet-50) */
+  --color-eb-violet-50: #f7f5ff;
+  --color-eb-violet-100: #eee9ff;
+  --color-eb-violet-200: #ddd4ff;
+  --color-eb-violet-300: #c8b8fd;
+  --color-eb-violet-400: #ad98ec;
+  --color-eb-violet-500: #9378da;
+  --color-eb-violet-600: #7b57c8;
+  --color-eb-violet-700: #6433b6;
+  --color-eb-violet-800: #4d089a;
+  --color-eb-violet-900: #33006a;
+  --color-eb-violet-950: #1c0041;
+
+  --color-eb-cobalt-50: #f4f7ff;
+  --color-eb-cobalt-100: #e6ecff;
+  --color-eb-cobalt-200: #cddaff;
+  --color-eb-cobalt-300: #aec2ff;
+  --color-eb-cobalt-400: #86a2ff;
+  --color-eb-cobalt-500: #617fff;
+  --color-eb-cobalt-600: #4359f7;
+  --color-eb-cobalt-700: #323edd;
+  --color-eb-cobalt-750: #241bc1;
+  --color-eb-cobalt-800: #2015b3;
+  --color-eb-cobalt-900: #130081;
+  --color-eb-cobalt-950: #080050;
+  --color-eb-cobalt-975: #090052;
+
+  --color-eb-magenta-50: #fff2fe;
+  --color-eb-magenta-100: #ffe2fd;
+  --color-eb-magenta-200: #ffc4fd;
+  --color-eb-magenta-300: #ff98fd;
+  --color-eb-magenta-400: #fa54fb;
+  --color-eb-magenta-500: #dc2ade;
+  --color-eb-magenta-600: #b800ba;
+  --color-eb-magenta-700: #900092;
+  --color-eb-magenta-800: #6a006c;
+  --color-eb-magenta-900: #470048;
+  --color-eb-magenta-950: #2a002a;
+
+  --color-eb-lime-50: #f8ffa7;
+  --color-eb-lime-100: #e8f044;
+  --color-eb-lime-200: #dee635;
+  --color-eb-lime-300: #c7ce1b;
+  --color-eb-lime-400: #aab01e;
+  --color-eb-lime-500: #8e931f;
+  --color-eb-lime-600: #73771e;
+  --color-eb-lime-700: #595d1b;
+  --color-eb-lime-800: #404317;
+  --color-eb-lime-900: #292b11;
+  --color-eb-lime-950: #16170b;
+
+  --color-eb-neutral-white: #ffffff;
+  --color-eb-neutral-50: #f9f8fd;
+  --color-eb-neutral-200: #e1ddf0;
+
+  --color-eb-ink-50: #f4f2ff;
+  --color-eb-ink-700: #302d3c;
+  --color-eb-ink-800: #261c40;
+  --color-eb-ink-850: #1c1034;
+  --color-eb-ink-900: #1a0937;
+  --color-eb-ink-950: #120628;
+
+  --color-eb-green-300: #4cd6a6;
+  --color-eb-green-700: #0b7354;
+  --color-eb-red-300: #ff8597;
+  --color-eb-red-700: #c0213c;
+  --color-eb-blue-300: #8db2ff;
+  --color-eb-blue-700: #1f55c9;
+
+  --color-eb-tint-danger-dark: #3a2244;
+  --color-eb-tint-danger-light: #fbe6e6;
+  --color-eb-tint-info-dark: #2d2751;
+  --color-eb-tint-info-light: #e3ebfb;
+  --color-eb-tint-success-dark: #272d46;
+  --color-eb-tint-success-light: #e4eee9;
+  --color-eb-tint-warning-dark: #363141;
+  --color-eb-tint-warning-light: #e9eae3;
+
+  /* Electric Bloom · Color – mode Light (aliaser til primitives) */
+  --color-bg: var(--color-eb-neutral-50);
+  --color-surface: var(--color-eb-neutral-white);
+  --color-surface-2: var(--color-eb-violet-50);
+  --color-border: var(--color-eb-neutral-200);
+  --color-border-strong: var(--color-eb-violet-500);
+  --color-text: var(--color-eb-ink-900);
+  --color-text-muted: var(--color-eb-violet-700);
+  --color-primary: var(--color-eb-cobalt-700);
+  --color-primary-hover: var(--color-eb-cobalt-750);
+  --color-primary-subtle: var(--color-eb-cobalt-100);
+  --color-on-primary: var(--color-eb-neutral-white);
+  --color-secondary: var(--color-eb-violet-800);
+  --color-on-secondary: var(--color-eb-neutral-white);
+  --color-accent: var(--color-eb-magenta-500);
+  --color-on-accent: var(--color-eb-ink-900);
+  --color-accent-text: var(--color-eb-magenta-600);
+  --color-highlight: var(--color-eb-lime-100);
+  --color-on-highlight: var(--color-eb-ink-900);
+  --color-link: var(--color-eb-cobalt-700);
+  --color-focus: var(--color-eb-magenta-500);
+  --color-success: var(--color-eb-green-700);
+  --color-success-subtle: var(--color-eb-tint-success-light);
+  --color-warning: var(--color-eb-lime-700);
+  --color-warning-subtle: var(--color-eb-tint-warning-light);
+  --color-danger: var(--color-eb-red-700);
+  --color-danger-subtle: var(--color-eb-tint-danger-light);
+  --color-info: var(--color-eb-blue-700);
+  --color-info-subtle: var(--color-eb-tint-info-light);
+
+  /* Typography – Figma-modes Mobile -> Desktop, flydende fra 390px til 1440px skærm */
+  /*--font-base: var(--font-arimo), "Arimo", sans-serif; /* --font-arimo sættes af next/font i layout.tsx */
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+
+  --leading-display: clamp(46px, calc(1.3333vw + 40.8px), 60px);
+  --leading-h1: clamp(40px, calc(1.1429vw + 35.5429px), 52px);
+  --leading-h2: clamp(36px, calc(0.7619vw + 33.0286px), 44px);
+  --leading-h3: clamp(32px, calc(0.5714vw + 29.7714px), 38px);
+  --leading-h4: clamp(28px, calc(0.381vw + 26.5143px), 32px);
+  --leading-h5: clamp(28px, calc(0.1905vw + 27.2571px), 30px);
+  --leading-body-lg: clamp(30px, calc(0.1905vw + 29.2571px), 32px);
+  --leading-body: clamp(24px, calc(0.381vw + 22.5143px), 28px);
+  --leading-body-sm: clamp(20px, calc(0.381vw + 18.5143px), 24px);
+  --leading-caption: clamp(16px, calc(0.381vw + 14.5143px), 20px);
+  --text-display--line-height: var(--leading-display);
+  --text-h1: clamp(34px, calc(1.0476vw + 29.9143px), 45px);
+  --text-h1--line-height: var(--leading-h1);
+  --text-h2: clamp(30px, calc(0.6667vw + 27.4px), 37px);
+  --text-h2--line-height: var(--leading-h2);
+  --text-h3: clamp(26px, calc(0.4762vw + 24.1429px), 31px);
+  --text-h3--line-height: var(--leading-h3);
+  --text-h4: clamp(22px, calc(0.381vw + 20.5143px), 26px);
+  --text-h4--line-height: var(--leading-h4);
+  --text-h5: clamp(20px, calc(0.1905vw + 19.2571px), 22px);
+  --text-h5--line-height: var(--leading-h5);
+  --text-body-lg: clamp(20px, calc(0.1905vw + 19.2571px), 22px);
+  --text-body-lg--line-height: var(--leading-body-lg);
+  --text-body: clamp(16px, calc(0.1905vw + 15.2571px), 18px);
+  --text-body--line-height: var(--leading-body);
+  --text-body-sm: clamp(14px, calc(0.0952vw + 13.6286px), 15px);
+  --text-body-sm--line-height: var(--leading-body-sm);
+  --text-caption: clamp(12px, calc(0.0952vw + 11.6286px), 13px);
+  --text-caption--line-height: var(--leading-caption);
+
+  /* text-h1 sætter også line-height, ligesom Figma-tekststilen "Heading/H1" */
+  --text-display: clamp(40px, calc(1.3333vw + 34.8px), 54px);
+  --text-display--line-height: var(--leading-display);
+  --text-h1: clamp(34px, calc(1.0476vw + 29.9143px), 45px);
+  --text-h1--line-height: var(--leading-h1);
+  --text-h2: clamp(30px, calc(0.6667vw + 27.4px), 37px);
+  --text-h2--line-height: var(--leading-h2);
+  --text-h3: clamp(26px, calc(0.4762vw + 24.1429px), 31px);
+  --text-h3--line-height: var(--leading-h3);
+  --text-h4: clamp(22px, calc(0.381vw + 20.5143px), 26px);
+  --text-h4--line-height: var(--leading-h4);
+  --text-h5: clamp(20px, calc(0.1905vw + 19.2571px), 22px);
+  --text-h5--line-height: var(--leading-h5);
+  --text-body-lg: clamp(20px, calc(0.1905vw + 19.2571px), 22px);
+  --text-body-lg--line-height: var(--leading-body-lg);
+  --text-body: clamp(16px, calc(0.1905vw + 15.2571px), 18px);
+  --text-body--line-height: var(--leading-body);
+  --text-body-sm: clamp(14px, calc(0.0952vw + 13.6286px), 15px);
+  --text-body-sm--line-height: var(--leading-body-sm);
+  --text-caption: clamp(12px, calc(0.0952vw + 11.6286px), 13px);
+  --text-caption--line-height: var(--leading-caption);
+
+  /*
+   * Spacing – Fibonacci-skala, som erstatter Tailwinds 4px-skala.
+   * --spacing: initial slår Tailwinds gange-regel fra, så kun p-0 … p-10 findes
+   * (p-11, p-16, p-1.5 osv. giver ingen CSS).
+   */
+  --spacing: initial;
+  --spacing-0: 0px;
+  --spacing-1: 2px;
+  --spacing-2: 3px;
+  --spacing-3: 5px;
+  --spacing-4: 8px;
+  --spacing-5: 13px;
+  --spacing-6: 21px;
+  --spacing-7: clamp(21px, calc(1.2381vw + 16.1714px), 34px);
+  --spacing-8: clamp(34px, calc(2vw + 26.2px), 55px);
+  --spacing-9: clamp(55px, calc(3.2381vw + 42.3714px), 89px);
+  --spacing-10: clamp(89px, calc(5.2381vw + 68.5714px), 144px);
+
+  /* Figmas spacing-navne (Web: --space-*) peger på samme trin */
+  --spacing-space-none: var(--spacing-0);
+  --spacing-space-3xs: var(--spacing-1);
+  --spacing-space-2xs: var(--spacing-2);
+  --spacing-space-xs: var(--spacing-3);
+  --spacing-space-sm: var(--spacing-4);
+  --spacing-space-md: var(--spacing-5);
+  --spacing-space-lg: var(--spacing-6);
+  --spacing-space-xl: var(--spacing-7);
+  --spacing-space-2xl: var(--spacing-8);
+  --spacing-space-3xl: var(--spacing-9);
+  --spacing-space-4xl: var(--spacing-10);
+
+  /* Component – Mobile -> Desktop */
+  --radius-none: 0px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  /* Klassen hedder border-width-default/-focus; "border-focus" ville give farven --color-focus. */
+  --border-width-width-default: 1px;
+  --border-width-width-focus: 2px;
+  --spacing-control-md: clamp(44px, calc(-0.381vw + 49.4857px), 48px);
+  --spacing-control-sm: clamp(36px, calc(-0.381vw + 41.4857px), 40px);
+  --spacing-icon: 20px;
+  --opacity-disabled: 45%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,8 +237,96 @@
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Electric Bloom · Color – mode Dark (samme aliaser som Figma, kun ændrede tokens bytter værdi) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: var(--color-eb-ink-950);
+    --color-surface: var(--color-eb-ink-850);
+    --color-surface-2: var(--color-eb-ink-800);
+    --color-border: var(--color-eb-ink-700);
+    --color-border-strong: var(--color-eb-violet-500);
+    --color-text: var(--color-eb-ink-50);
+    --color-text-muted: var(--color-eb-violet-300);
+    --color-primary: var(--color-eb-cobalt-400);
+    --color-primary-hover: var(--color-eb-cobalt-300);
+    --color-primary-subtle: var(--color-eb-cobalt-975);
+    --color-on-primary: var(--color-eb-ink-950);
+    --color-secondary: var(--color-eb-violet-800);
+    --color-on-secondary: var(--color-eb-ink-50);
+    --color-accent: var(--color-eb-magenta-500);
+    --color-on-accent: var(--color-eb-ink-950);
+    --color-accent-text: var(--color-eb-magenta-300);
+    --color-highlight: var(--color-eb-lime-100);
+    --color-on-highlight: var(--color-eb-ink-950);
+    --color-link: var(--color-eb-cobalt-300);
+    --color-focus: var(--color-eb-lime-100);
+    --color-success: var(--color-eb-green-300);
+    --color-success-subtle: var(--color-eb-tint-success-dark);
+    --color-warning: var(--color-eb-lime-100);
+    --color-warning-subtle: var(--color-eb-tint-warning-dark);
+    --color-danger: var(--color-eb-red-300);
+    --color-danger-subtle: var(--color-eb-tint-danger-dark);
+    --color-info: var(--color-eb-blue-300);
+    --color-info-subtle: var(--color-eb-tint-info-dark);
+  }
+}
+
+/*
+ * Default-styles for HTML-elementer = Figmas tekststile (Electric Bloom).
+ * @layer base: Tailwind-klasser på elementet vinder stadig (fx <h1 className="text-3xl">).
+ * Figma letter-spacing er i procent af skriftstørrelsen: -1.5 % = -0.015em.
+ */
+@layer base {
+  /* Body/Default */
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    /*font-family: var(--font-base);*/
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    font-weight: var(--font-weight-regular);
+  }
+
+  /* Heading/H1 … H5 */
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: var(--font-weight-bold);
+  }
+  h1 { font-size: var(--text-h1); line-height: var(--leading-h1); letter-spacing: -0.015em; }
+  h2 { font-size: var(--text-h2); line-height: var(--leading-h2); letter-spacing: -0.01em; }
+  h3 { font-size: var(--text-h3); line-height: var(--leading-h3); letter-spacing: -0.01em; }
+  h4 { font-size: var(--text-h4); line-height: var(--leading-h4); letter-spacing: -0.005em; }
+  h5 { font-size: var(--text-h5); line-height: var(--leading-h5); letter-spacing: 0; }
+  /* Figma har ingen H6: bruger Body/Strong */
+  h6 { font-size: var(--text-body); line-height: var(--leading-body); letter-spacing: 0; }
+
+  /* Body/Strong */
+  b, strong {
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* Caption */
+  small {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    letter-spacing: 0.01em;
+  }
+
+  /* Label/Default */
+  label {
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.005em;
+  }
+
+  /* Farve-tokens: link, focus, border */
+  a {
+    color: var(--color-link);
+  }
+  :focus-visible {
+    outline: var(--border-width-width-focus) solid var(--color-focus);
+  }
+  hr {
+    border-color: var(--color-border);
+  }
 }

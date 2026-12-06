@@ -31,9 +31,10 @@ services:
     volumes:
       # Vi fortæller Postgres at den skal monterer ved den sti vi hentyder til, ellers error
       - postgres_data:/var/lib/postgresql
-      # Måden SQL-filen bliver kørt på automatisk i rækkefølge
-      # der bliver tilføjet :ro (read only) så containeren kun kan læse filen og ikke andet
-      - ./database:/docker-entrypoint-initdb.d:ro
+      # Init-scriptet (opretter rollen swat_app) køres kun, når volumen er tom.
+      # Tabellerne laves af migrationerne i backend (servicen migrate).
+      # Der bliver tilføjet :ro (read only) så containeren kun kan læse filen og ikke andet
+      - ./database/init:/docker-entrypoint-initdb.d:ro
     # Vi giver containeren lov til adgang med en defineret fil
     # den bliver tilgængelig fra den sti vi har beskrevet i POSTGRES_PASSWORD_FILE (linje 32)
     secrets:
@@ -42,6 +43,31 @@ services:
     # DB'en er kun på det internet netværk sammen med backend
     networks:
       - backend_net
+
+  # Kører TypeORM's migrationer én gang og stopper så.
+  # Bruger samme image som backend, men logger ind som ejeren (POSTGRES_USER),
+  # fordi swat_app ikke må oprette eller ændre tabeller.
+  migrate:
+    image: ghcr.io/katelijacobsen/swat-plus-backend:latest
+    # Brug det image, backend lige har bygget lokalt. Hent det aldrig fra ghcr.
+    pull_policy: never
+    # I stedet for at starte appen (CMD i Dockerfile) startes TypeORM's CLI
+    entrypoint: [ "node", "node_modules/typeorm/cli.js" ]
+    command: [ "migration:run", "-d", "dist/database/data-source.js" ]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    networks:
+      - backend_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   backend:
     image: ghcr.io/katelijacobsen/swat-plus-backend:latest
     build:
@@ -63,10 +89,12 @@ services:
       - "3000:3000"
     networks:
       - backend_net
-    # Lige pt fortæller vi at hvis Databasen er stabil så må backend gerne starte.
+    # Backend starter først, når databasen er klar OG migrationerne er kørt uden fejl.
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     deploy:
         resources:
           limits:

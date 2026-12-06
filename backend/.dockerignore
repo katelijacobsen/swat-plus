@@ -1,0 +1,7 @@
+# Vi bruger dockerignore til at
+#fortælle hvad der skal builde med eller ej.
+node_modules
+.env
+.git
+*.md
+.agents

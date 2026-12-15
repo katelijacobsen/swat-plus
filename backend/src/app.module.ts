@@ -1,3 +1,4 @@
+import { ShiftModule } from './shifts/shift.module.js';
 import { Module } from '@nestjs/common';
 import { AuthenticationModule} from "@nestjs/authentication";
 import { AuthorizationModule } from "@nestjs/authorization";
@@ -30,6 +31,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     AuthorizationModule.forRoot(),
     UsersModule,
+    ShiftModule,
     DatabaseModule,
     HealthModule,
     AuthModule

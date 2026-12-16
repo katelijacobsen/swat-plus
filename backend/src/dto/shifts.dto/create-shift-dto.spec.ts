@@ -21,4 +21,8 @@ describe('CreateShiftDto', () => {
     it('afviser en ukendt status', async () => {
         await expect(validate({ ...times, status: 'done' })).rejects.toThrow(BadRequestException);
     });
+
+    it('afviser status null', async () => {
+        await expect(validate({ ...times, status: null })).rejects.toThrow(BadRequestException);
+    });
 });

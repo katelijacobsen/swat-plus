@@ -1,10 +1,12 @@
 import {Type} from "class-transformer";
-import {IsDate, IsIn, IsOptional} from "class-validator";
+import {IsDate, IsIn, ValidateIf} from "class-validator";
 import {SHIFT_STATUSES, type ShiftStatus} from "../../shifts/shift.entity.js";
 
 
 export class CreateShiftDto {
     @Type(() => Date) @IsDate() starting_at: Date;
     @Type(() => Date) @IsDate() ending_at: Date;
-    @IsOptional() @IsIn(SHIFT_STATUSES) status?: ShiftStatus;
+    // Bytter ud med IsOptional da databasen sætter unassigned, så kan vi få 400 uden en tom rum
+    // God praksis er at afvise forkert input ved entry
+    @ValidateIf((_, value) => value !== undefined) @IsIn(SHIFT_STATUSES) status?: ShiftStatus;
 }

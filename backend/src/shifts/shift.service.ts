@@ -2,7 +2,7 @@ import {BadRequestException, ConflictException, Injectable, NotFoundException} f
 import {InjectRepository} from "@nestjs/typeorm";
 import {ShiftModel} from "./shift.model.js";
 import {ShiftEntity} from "./shift.entity.js";
-import {In, IsNull, LessThan, LessThanOrEqual, MoreThan, QueryFailedError, Repository} from "typeorm";
+import {In, IsNull, LessThan, LessThanOrEqual, MoreThan, QueryFailedError, Repository, UpdateResult} from "typeorm";
 import {CreateShiftDto} from "../dto/shifts.dto/create-shift-dto.js";
 import {UpdateShiftDto} from "../dto/shifts.dto/update-shift-dto.js";
 import {SwatTutorShiftEntity} from "./swat-tutor-shift.entity.js";
@@ -70,8 +70,13 @@ export class ShiftService{
         this.assertValidPeriod(shift.starting_at, shift.ending_at);
 
         // Skriver kun, hvis vagten stadig ikke er slettet
-        const result = await this.shiftRepository.update({id, deleted_at: IsNull()}, dto);
-        if(!result.affected){
+        let result: UpdateResult;
+        try{
+            result = await this.shiftRepository.update({id, deleted_at: IsNull()}, dto);
+        } catch(error){
+            this.rethrowAsConflict(error);
+        }
+        if(!result){
             throw new NotFoundException('Shift 404');
         }
         return this.toModel(shift);

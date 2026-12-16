@@ -2,7 +2,7 @@ import {BadRequestException, Injectable, NotFoundException} from "@nestjs/common
 import {InjectRepository} from "@nestjs/typeorm";
 import {ShiftModel} from "./shift.model.js";
 import {ShiftEntity} from "./shift.entity.js";
-import {LessThan, LessThanOrEqual, MoreThan, Repository} from "typeorm";
+import {IsNull, LessThan, LessThanOrEqual, MoreThan, Repository} from "typeorm";
 import {CreateShiftDto} from "../dto/shifts.dto/create-shift-dto.js";
 import {UpdateShiftDto} from "../dto/shifts.dto/update-shift-dto.js";
 
@@ -49,18 +49,25 @@ export class ShiftService{
         }
     }
 
+    // Ret eller opdater en vagt
     async update(id: number,  dto: UpdateShiftDto): Promise<ShiftModel>{
         if(Object.keys(dto).length === 0) {
             throw new BadRequestException('Nothing to update');
         }
         const shift = await this.shiftRepository.findOneBy({id});
         if(!shift){
-            throw new NotFoundException('Cannot find find');
+            throw new NotFoundException('Shift 404');
         }
 
         this.shiftRepository.merge(shift, dto);
         this.assertValidPeriod(shift.starting_at, shift.ending_at);
-        return this.toModel(await this.shiftRepository.save(shift))
+
+        // Skriver kun, hvis vagten stadig ikke er slettet
+        const result = await this.shiftRepository.update({id, deleted_at: IsNull()}, dto);
+        if(!result.affected){
+            throw new NotFoundException('Shift 404');
+        }
+        return this.toModel(shift);
     }
 
     private assertValidPeriod(start: Date, end: Date){

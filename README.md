@@ -10,6 +10,8 @@
 
 > **Prototype under udvikling.** Backend og database er længst. Web og mobil er endnu skabeloner. Se [Status](#status).
 
+**Web:** [swat-plus-psi.vercel.app](https://swat-plus-psi.vercel.app). **Mobil:** åbnes med Expo Go, se [Web og mobil](#web-og-mobil).
+
 ## Indhold
 
 - [Om projektet](#om-projektet)
@@ -91,6 +93,7 @@ flowchart LR
 | Web | Next.js 16, React 19, Tailwind CSS 4 | Krav i faget |
 | Mobil | React Native 0.88, Expo 58 | Krav i faget. Samme kodebase til iOS og Android |
 | Drift | Docker Compose | Database, migrationer og backend startes med én kommando |
+| Hosting af web | Vercel | Udruller automatisk fra GitHub |
 
 ## Datamodel
 
@@ -207,13 +210,17 @@ npm install
 npm run dev -- -p 3001
 ```
 
+Web er udrullet på Vercel med `web/` som rodmappe: et push til `main` opdaterer [swat-plus-psi.vercel.app](https://swat-plus-psi.vercel.app), og andre branches får en forhåndsvisning.
+
 Mobil:
 
 ```bash
 cd mobile
-npm install
+npm ci
 npm start
 ```
+
+Scan QR-koden i terminalen med kameraet (iPhone) eller med [Expo Go](https://expo.dev/go) (Android). Telefonen skal være på samme netværk som computeren, og Expo Go skal understøtte Expo SDK 58.
 
 ## API
 

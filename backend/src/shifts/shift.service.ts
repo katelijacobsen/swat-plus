@@ -1,4 +1,4 @@
-import {BadRequestException, Injectable} from "@nestjs/common";
+import {BadRequestException, Injectable, NotFoundException} from "@nestjs/common";
 import {InjectRepository} from "@nestjs/typeorm";
 import {ShiftModel} from "./shift.model.js";
 import {ShiftEntity} from "./shift.entity.js";
@@ -39,6 +39,13 @@ export class ShiftService{
         this.assertValidPeriod(dto.starting_at, dto.ending_at);
         const shift = await this.shiftRepository.save(this.shiftRepository.create(dto));
         return this.toModel(shift);
+    }
+    // Slettes der to gange vil man få en 404 anden gang. TypeORM siger deleted_at IS NULL.
+    async remove(id: number): Promise<void>{
+        const result = await this.shiftRepository.softDelete(id);
+        if (!result.affected) {
+            throw new NotFoundException('Shift 404')
+        }
     }
 
     private assertValidPeriod(start: Date, end: Date){

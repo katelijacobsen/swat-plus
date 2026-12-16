@@ -1,9 +1,10 @@
-import {Body, Controller, Get, Post, Query} from "@nestjs/common";
+import {Body, Controller, Delete, Get, HttpCode, Param, Post, Query} from "@nestjs/common";
 import {Can} from "@nestjs/authorization";
 import {ListShiftsQueryDto} from "../dto/shifts.dto/list-shifts-query-dto.js";
 import {ShiftService} from "./shift.service.js";
 import {CreateShiftDto} from "../dto/shifts.dto/create-shift-dto.js";
 import {ShiftPolicy} from "./shift.policy.js";
+import {UserParamIdDto} from "../dto/user-param-id.dto/user-id-param.dto.js";
 
 
 @Controller( 'shifts')
@@ -25,10 +26,15 @@ export class ShiftsController {
     findOnDuty(){
         return this.shiftsService.findOnDuty();
     }
-
     @Post()
     @Can(ShiftPolicy, 'manage')
     create(@Body() dto: CreateShiftDto){
         return this.shiftsService.create(dto)
+    }
+    @Delete(':id')
+    @Can(ShiftPolicy, 'manage')
+    @HttpCode(204)
+    remove(@Param() param: UserParamIdDto){
+        return this.shiftsService.remove(param.id)
     }
 }

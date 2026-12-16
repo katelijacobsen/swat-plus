@@ -94,6 +94,14 @@ export class ShiftService{
         }
     }
 
+    // Fjern en tutor fra en vagt
+    async removeTutor(shiftId: number, tutorId: number): Promise<void>{
+        const result = await this.assignmentRepository.delete({shiftId, tutorId});
+        if(!result.affected){
+            throw new NotFoundException('Assignment not found, 404');
+        }
+    }
+
     /// ------------ PRIVATE
     // Databasen har afvist tildelingen. Oversæt dens fejl til 409
     private rethrowAsConflict(error: unknown): never{

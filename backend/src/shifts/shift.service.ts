@@ -3,6 +3,8 @@ import {InjectRepository} from "@nestjs/typeorm";
 import {ShiftModel} from "./shift.model.js";
 import {ShiftEntity} from "./shift.entity.js";
 import {LessThan, LessThanOrEqual, MoreThan, Repository} from "typeorm";
+import {CreateShiftDto} from "../dto/shifts.dto/create-shift-dto.js";
+
 
 
 @Injectable()
@@ -13,9 +15,7 @@ export class ShiftService{
     ) {}
 
     async findInRange(from: Date, to: Date): Promise<ShiftModel[]> {
-        if (from >= to) {
-            throw new BadRequestException('error')
-        }
+        this.assertValidPeriod(from, to);
 
         const shifts = await this.shiftRepository.find({
             where: { starting_at: LessThan(to), ending_at: MoreThan(from)},
@@ -32,6 +32,19 @@ export class ShiftService{
             order: {starting_at: 'ASC'},
         });
         return shifts.map((shift) => this.toModel(shift));
+    }
+
+    // Create shift
+    async create(dto: CreateShiftDto): Promise<ShiftModel>{
+        this.assertValidPeriod(dto.starting_at, dto.ending_at);
+        const shift = await this.shiftRepository.save(this.shiftRepository.create(dto));
+        return this.toModel(shift);
+    }
+
+    private assertValidPeriod(start: Date, end: Date){
+        if(start >=end){
+            throw new BadRequestException('Misplaced shift')
+        }
     }
 
     private toModel(shift: ShiftEntity): ShiftModel{

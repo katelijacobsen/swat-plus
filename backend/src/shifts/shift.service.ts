@@ -4,6 +4,7 @@ import {ShiftModel} from "./shift.model.js";
 import {ShiftEntity} from "./shift.entity.js";
 import {LessThan, LessThanOrEqual, MoreThan, Repository} from "typeorm";
 import {CreateShiftDto} from "../dto/shifts.dto/create-shift-dto.js";
+import {UpdateShiftDto} from "../dto/shifts.dto/update-shift-dto.js";
 
 
 
@@ -46,6 +47,20 @@ export class ShiftService{
         if (!result.affected) {
             throw new NotFoundException('Shift 404')
         }
+    }
+
+    async update(id: number,  dto: UpdateShiftDto): Promise<ShiftModel>{
+        if(Object.keys(dto).length === 0) {
+            throw new BadRequestException('Nothing to update');
+        }
+        const shift = await this.shiftRepository.findOneBy({id});
+        if(!shift){
+            throw new NotFoundException('Cannot find find');
+        }
+
+        this.shiftRepository.merge(shift, dto);
+        this.assertValidPeriod(shift.starting_at, shift.ending_at);
+        return this.toModel(await this.shiftRepository.save(shift))
     }
 
     private assertValidPeriod(start: Date, end: Date){

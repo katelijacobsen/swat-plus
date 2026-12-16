@@ -1,10 +1,11 @@
-import {Body, Controller, Delete, Get, HttpCode, Param, Post, Query} from "@nestjs/common";
+import {Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query} from "@nestjs/common";
 import {Can} from "@nestjs/authorization";
 import {ListShiftsQueryDto} from "../dto/shifts.dto/list-shifts-query-dto.js";
 import {ShiftService} from "./shift.service.js";
 import {CreateShiftDto} from "../dto/shifts.dto/create-shift-dto.js";
 import {ShiftPolicy} from "./shift.policy.js";
 import {UserParamIdDto} from "../dto/user-param-id.dto/user-id-param.dto.js";
+import {UpdateShiftDto} from "../dto/shifts.dto/update-shift-dto.js";
 
 
 @Controller( 'shifts')
@@ -36,5 +37,11 @@ export class ShiftsController {
     @HttpCode(204)
     remove(@Param() param: UserParamIdDto){
         return this.shiftsService.remove(param.id)
+    }
+
+    @Patch(':id')
+    @Can(ShiftPolicy, 'manage')
+    update(@Param() param: UserParamIdDto, @Body() dto: UpdateShiftDto){
+        return this.shiftsService.update(param.id, dto)
     }
 }

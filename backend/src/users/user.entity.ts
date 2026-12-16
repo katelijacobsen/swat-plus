@@ -1,4 +1,5 @@
-import {Column, DeleteDateColumn, Entity, PrimaryGeneratedColumn} from "typeorm";
+import {Column, DeleteDateColumn, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn} from "typeorm";
+import {CompetencesEntity} from "../competences/competences.entity.js";
 //roles
 export const USER_TYPES = ['admin', 'coordinator', 'tutor', 'lector', 'student'] as const;
 
@@ -26,4 +27,13 @@ export class UserEntity {
 
     @DeleteDateColumn({name: 'deleted_at'})
     deletedAt: Date | null;
+
+    // JOIN
+    @ManyToMany(() => CompetencesEntity)
+    @JoinTable({
+        name: 'swat_tutor_competences',
+        joinColumn: {name: 'swat_tutor_fk'},
+        inverseJoinColumn: {name: 'competence_fk'}
+    })
+    competences: CompetencesEntity[];
 }

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./global/globals.css";
+import { Arimo, Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
 import Menu from "./global/components/Menu";
+
+// Electric Bloom: Figma font-family/base = Arimo (variabel font, dækker 400 og 700)
+const arimo = Arimo({
+  variable: "--font-arimo",
+  subsets: ["latin"],
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${arimo.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body>
         <Menu></Menu>

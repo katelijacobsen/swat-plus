@@ -6,6 +6,7 @@ import {CreateShiftDto} from "../dto/shifts.dto/create-shift-dto.js";
 import {ShiftPolicy} from "./shift.policy.js";
 import {UserParamIdDto} from "../dto/user-param-id.dto/user-id-param.dto.js";
 import {UpdateShiftDto} from "../dto/shifts.dto/update-shift-dto.js";
+import {AssignTutorDto} from "../dto/shifts.dto/assign-tutor-dto.js";
 
 
 @Controller( 'shifts')
@@ -43,5 +44,11 @@ export class ShiftsController {
     @Can(ShiftPolicy, 'manage')
     update(@Param() param: UserParamIdDto, @Body() dto: UpdateShiftDto){
         return this.shiftsService.update(param.id, dto)
+    }
+
+    @Post(':id/tutors')
+    @Can(ShiftPolicy, 'manage')
+    assignTutor(@Param() param: UserParamIdDto, @Body() dto: AssignTutorDto){
+        return this.shiftsService.assignTutor(param.id, dto.tutorId)
     }
 }

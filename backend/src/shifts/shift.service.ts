@@ -1,10 +1,13 @@
-import {BadRequestException, Injectable, NotFoundException} from "@nestjs/common";
+import {BadRequestException, ConflictException, Injectable, NotFoundException} from "@nestjs/common";
 import {InjectRepository} from "@nestjs/typeorm";
 import {ShiftModel} from "./shift.model.js";
 import {ShiftEntity} from "./shift.entity.js";
-import {IsNull, LessThan, LessThanOrEqual, MoreThan, Repository} from "typeorm";
+import {In, IsNull, LessThan, LessThanOrEqual, MoreThan, QueryFailedError, Repository} from "typeorm";
 import {CreateShiftDto} from "../dto/shifts.dto/create-shift-dto.js";
 import {UpdateShiftDto} from "../dto/shifts.dto/update-shift-dto.js";
+import {SwatTutorShiftEntity} from "./swat-tutor-shift.entity.js";
+import {UserEntity} from "../users/user.entity.js";
+import {DatabaseError} from "pg";
 
 
 
@@ -13,6 +16,10 @@ export class ShiftService{
     constructor(
         @InjectRepository(ShiftEntity)
         private readonly shiftRepository: Repository<ShiftEntity>,
+        @InjectRepository(SwatTutorShiftEntity)
+        private readonly assignmentRepository: Repository<SwatTutorShiftEntity>,
+        @InjectRepository(UserEntity)
+        private readonly usersRepository: Repository<UserEntity>,
     ) {}
 
     async findInRange(from: Date, to: Date): Promise<ShiftModel[]> {
@@ -68,6 +75,37 @@ export class ShiftService{
             throw new NotFoundException('Shift 404');
         }
         return this.toModel(shift);
+    }
+
+    // Tildel en vagt til en tutor
+    async assignTutor(shiftId: number, tutorId: number): Promise<void>{
+        if(!await this.shiftRepository.existsBy({id: shiftId})){
+            throw new NotFoundException('Shift not found, 404')
+        }
+
+        // Kun tutor og koordinator
+        if(!await this.usersRepository.existsBy({id: tutorId, role: In(['tutor', 'coordinator'])})){
+            throw new NotFoundException('Could not find tutor, 404');
+        }
+        try{
+            await this.assignmentRepository.insert({shiftId, tutorId})
+        } catch(error){
+            this.rethrowAsConflict(error);
+        }
+    }
+
+    /// ------------ PRIVATE
+    // Databasen har afvist tildelingen. Oversæt dens fejl til 409
+    private rethrowAsConflict(error: unknown): never{
+        if(error instanceof QueryFailedError && error.driverError instanceof DatabaseError){
+            if(error.driverError.constraint === 'swat_tutor_shift_no_overlap'){
+                throw new ConflictException('Tutor already has a shift in this period');
+            }
+            if(error.driverError.constraint === 'swat_tutor_shift_swat_tutor_fk_shift_fk_key'){
+                throw new ConflictException('Tutor is already on this shift');
+            }
+        }
+        throw error;
     }
 
     private assertValidPeriod(start: Date, end: Date){

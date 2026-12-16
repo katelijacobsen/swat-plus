@@ -9,9 +9,18 @@ export class ShiftsController {
     constructor(private readonly shiftsService: ShiftService) {}
 
 
+    // Giver ruten GET /shifts og alle kan have lov til at se kalenderen (ingen 403)
+    // ListShiftsQueryDto validere input
+    // vores egen funktion (findInRange) sender kun videre, da kernelogikken ligger i servicen.
+    @Get()
+    @Can.Anyone()
+    findInRange(@Query() query: ListShiftsQueryDto){
+        return this.shiftsService.findInRange(query.from, query.to)
+    }
+
     @Get('on-duty')
     @Can.Anyone()
-    findAll(@Query() query: ListShiftsQueryDto){
-        return this.shiftsService.findAll(query.from, query.to);
+    findOnDuty(){
+        return this.shiftsService.findOnDuty();
     }
 }

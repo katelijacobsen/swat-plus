@@ -12,18 +12,26 @@ export class ShiftService{
         private readonly shiftRepository: Repository<ShiftEntity>,
     ) {}
 
-    async findAll(from: Date, to:Date): Promise<ShiftModel[]> {
-        if (from >= to){
-            throw new BadRequestException(' from must be before to');
+    async findInRange(from: Date, to: Date): Promise<ShiftModel[]> {
+        if (from >= to) {
+            throw new BadRequestException('error')
         }
 
-        const now = new Date();
-        // Hvis en vagt overlapper intervallet, hvis den starter før og slutter efter
         const shifts = await this.shiftRepository.find({
-            where: { status: 'confirmed', starting_at: LessThanOrEqual(now), ending_at: MoreThan(now) },
+            where: { starting_at: LessThan(to), ending_at: MoreThan(from)},
             order: { starting_at: 'ASC'},
+        })
+
+        return shifts.map((shift) => this.toModel(shift));
+    }
+
+    async findOnDuty(): Promise<ShiftModel[]> {
+        const now = new Date();
+        const shifts = await this.shiftRepository.find({
+            where: {status: 'confirmed', starting_at: LessThanOrEqual(now), ending_at: MoreThan(now)},
+            order: {starting_at: 'ASC'},
         });
-        return shifts.map((shift) => this.toModel(shift))
+        return shifts.map((shift) => this.toModel(shift));
     }
 
     private toModel(shift: ShiftEntity): ShiftModel{

@@ -10,7 +10,7 @@
 
 > **Prototype under udvikling.** Backend og database er længst. Web og mobil er endnu skabeloner. Se [Status](#status).
 
-**Web:** [swat-plus-psi.vercel.app](https://swat-plus-psi.vercel.app). **Mobil:** åbnes med Expo Go, se [Web og mobil](#web-og-mobil).
+**Web:** [swat-plus-psi.vercel.app](https://swat-plus-psi.vercel.app). **Mobil:** udgivet til Expo og åbnes i Expo Go, se [Web og mobil](#web-og-mobil).
 
 ## Indhold
 
@@ -212,15 +212,31 @@ npm run dev -- -p 3001
 
 Web er udrullet på Vercel med `web/` som rodmappe: et push til `main` opdaterer [swat-plus-psi.vercel.app](https://swat-plus-psi.vercel.app), og andre branches får en forhåndsvisning.
 
-Mobil:
+Mobil er udgivet til Expo-projektet Swat+ og kan åbnes i [Expo Go](https://expo.dev/go), uden at en computer kører. Indsæt linket i telefonens browser:
+
+```text
+exp://u.expo.dev/ebbd4a5f-1638-4225-ac6f-0d8ad41ccfdb?channel-name=production&runtime-version=exposdk%3A58.0.0
+```
+
+Expo Go skal være logget ind. På iPhone kan appen formentlig kun åbnes med en konto, der ejer projektet eller er medlem af den organisation, der ejer det.
+
+Mobilappen udgives ikke automatisk ved push. En ny version udgives sådan, logget ind på den Expo-konto, der ejer projektet:
+
+```bash
+cd mobile
+npx eas-cli@latest update --branch production --environment production --message "Beskriv ændringen"
+```
+
+Lokal udvikling af mobilappen:
 
 ```bash
 cd mobile
 npm ci
+npx expo login
 npm start
 ```
 
-Scan QR-koden i terminalen med kameraet (iPhone) eller med [Expo Go](https://expo.dev/go) (Android). Telefonen skal være på samme netværk som computeren, og Expo Go skal understøtte Expo SDK 58.
+Log ind med samme konto i Expo CLI og Expo Go. Scan derefter QR-koden i terminalen med kameraet (iPhone) eller med Expo Go (Android). Telefonen skal være på samme netværk som computeren, og Expo Go skal understøtte Expo SDK 58.
 
 ## API
 

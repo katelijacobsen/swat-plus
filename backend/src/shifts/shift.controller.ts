@@ -9,9 +9,9 @@ export class ShiftsController {
     constructor(private readonly shiftsService: ShiftService) {}
 
 
-    @Get()
+    @Get('on-duty')
     @Can.Anyone()
     findAll(@Query() query: ListShiftsQueryDto){
-        return this.shiftsService.findAll(query.from, query.to)
+        return this.shiftsService.findAll(query.from, query.to);
     }
 }

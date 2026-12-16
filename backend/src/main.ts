@@ -6,6 +6,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
+  app.enableCors()
   // Der bliver tilføjet ValidationPipe. Den kører før controlleren.
   // Global = vi fortæller den skal benyttes til alle routes
 

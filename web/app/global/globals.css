@@ -43,3 +43,30 @@ body {
     }
   }
 }
+
+@utility text-trim {
+  text-box: trim-both cap alphabetic;
+}
+
+h1 {
+  font-weight: 700;
+  font-size: 26px;
+}
+
+h2 {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+h3 {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+
+h1,
+h2,
+h3,
+p {
+  color: #0a0a0a;
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Arimo, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Menu from "./global/components/Menu";
 
 // Electric Bloom: Figma font-family/base = Arimo (variabel font, dækker 400 og 700)
 const arimo = Arimo({
@@ -24,12 +25,18 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+
   return (
     <html
       lang="en"
       className={`${arimo.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body>
+        <Menu></Menu>
+        <main className="max-h-full fullbleed bg-mauve-200">
+          {children}
+        </main>
+      </body>
     </html>
   );
 }

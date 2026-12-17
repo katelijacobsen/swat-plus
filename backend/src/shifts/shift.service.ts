@@ -84,7 +84,7 @@ export class ShiftService{
         } catch(error){
             this.rethrowAsConflict(error);
         }
-        if(!result){
+        if(!result.affected){
             throw new NotFoundException('Shift 404');
         }
         return this.toModel(shift);

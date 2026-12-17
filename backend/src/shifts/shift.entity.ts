@@ -1,4 +1,5 @@
-import {Column, DeleteDateColumn, Entity, PrimaryGeneratedColumn} from "typeorm";
+import {Column, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn} from "typeorm";
+import {SwatTutorShiftEntity} from "./swat-tutor-shift.entity.js";
 
 export const SHIFT_STATUSES = ['unassigned', 'pending', 'declined', 'confirmed'] as const;
 export type ShiftStatus = (typeof SHIFT_STATUSES)[number];
@@ -17,7 +18,12 @@ export class ShiftEntity {
     @Column({ name: 'ending_at', type: 'timestamptz'})
     ending_at: Date;
 
+    @Column({ type: 'varchar', length: 10, nullable: true})
+    room: string | null;
+
     @DeleteDateColumn({ name: 'deleted_at'})
     deleted_at: Date | null;
 
+    @OneToMany(() => SwatTutorShiftEntity, (assignment) => assignment.shift)
+    assignments: SwatTutorShiftEntity[];
 }

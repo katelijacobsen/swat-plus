@@ -18,6 +18,9 @@ export class ShiftEntity {
     @Column({ name: 'ending_at', type: 'timestamptz'})
     ending_at: Date;
 
+    @Column({ type: 'varchar', length: 10, nullable: true})
+    room: string | null;
+
     @DeleteDateColumn({ name: 'deleted_at'})
     deleted_at: Date | null;
 

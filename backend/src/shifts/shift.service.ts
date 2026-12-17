@@ -2,13 +2,17 @@ import {BadRequestException, ConflictException, Injectable, NotFoundException} f
 import {InjectRepository} from "@nestjs/typeorm";
 import {ShiftModel} from "./shift.model.js";
 import {ShiftEntity} from "./shift.entity.js";
-import {In, IsNull, LessThan, LessThanOrEqual, MoreThan, QueryFailedError, Repository, UpdateResult} from "typeorm";
+import {
+    FindOptionsRelations,
+    In, IsNull, LessThan, LessThanOrEqual, MoreThan, QueryFailedError, Repository, UpdateResult
+} from "typeorm";
 import {CreateShiftDto} from "../dto/shifts.dto/create-shift-dto.js";
 import {UpdateShiftDto} from "../dto/shifts.dto/update-shift-dto.js";
 import {SwatTutorShiftEntity} from "./swat-tutor-shift.entity.js";
 import {UserEntity} from "../users/user.entity.js";
 import {DatabaseError} from "pg";
 
+const WITH_TUTORS: FindOptionsRelations<ShiftEntity> = { assignments: {tutor: {competences: true}}};
 
 
 @Injectable()
@@ -27,7 +31,9 @@ export class ShiftService{
 
         const shifts = await this.shiftRepository.find({
             where: { starting_at: LessThan(to), ending_at: MoreThan(from)},
-            order: { starting_at: 'ASC'},
+            relations: WITH_TUTORS,
+            order: {starting_at: 'ASC',
+            assignments: {id: 'ASC'}}
         })
 
         return shifts.map((shift) => this.toModel(shift));
@@ -37,7 +43,9 @@ export class ShiftService{
         const now = new Date();
         const shifts = await this.shiftRepository.find({
             where: {status: 'confirmed', starting_at: LessThanOrEqual(now), ending_at: MoreThan(now)},
-            order: {starting_at: 'ASC'},
+            relations: WITH_TUTORS,
+            order: {starting_at: 'ASC',
+            assignments: {id: 'ASC'}}
         });
         return shifts.map((shift) => this.toModel(shift));
     }
@@ -61,7 +69,7 @@ export class ShiftService{
         if(Object.keys(dto).length === 0) {
             throw new BadRequestException('Nothing to update');
         }
-        const shift = await this.shiftRepository.findOneBy({id});
+        const shift = await this.shiftRepository.findOne({ where: {id}, relations: WITH_TUTORS});
         if(!shift){
             throw new NotFoundException('Shift 404');
         }
@@ -132,7 +140,10 @@ export class ShiftService{
             id: shift.id,
             status: shift.status,
             starting_at: shift.starting_at,
-            ending_at: shift.ending_at
+            ending_at: shift.ending_at,
+            room: shift.room ?? null,
+            // yeah I know this ones long (:
+            tutors: (shift.assignments ?? []).filter((assignment) => assignment.tutor).map((assignment) => ({id: assignment.tutor.id, firstname: assignment.tutor.firstname, lastname: assignment.tutor.lastname, competences: assignment.tutor.competences.map((competence) => ({id: competence.id, title: competence.title}))}))
         }
     }
 }

@@ -6,6 +6,7 @@ import { UserParamIdDto } from "../dto/user-param-id.dto/user-id-param.dto.js";
 import { ListUsersQueryDto } from "../dto/list-users-query.dto/list-users-query.dto.js";
 import { Can } from "@nestjs/authorization";
 import { UserPolicy } from "./user.policy.js";
+import {CurrentUser} from "@nestjs/authentication";
 
 @Controller('users')
 @Can(UserPolicy, 'manage')
@@ -32,8 +33,9 @@ export class UsersController {
 
     // Create User
     @Post()
-    create(@Body() createUserDto: CreateUserDto) {
-        return this.usersService.create(createUserDto)
+    create(@Body() createUserDto: CreateUserDto,
+           @CurrentUser('id') actorId: number) {
+        return this.usersService.create(createUserDto, actorId)
     }
 
 
@@ -41,17 +43,19 @@ export class UsersController {
     @Patch(':id')
     update(
         @Param() param : UserParamIdDto,
-        @Body() updateUserDto: UpdateUserDto) {
-        return this.usersService.update(param.id, updateUserDto);
+        @Body() updateUserDto: UpdateUserDto,
+        @CurrentUser('id') actorId: number) {
+        return this.usersService.update(param.id, updateUserDto, actorId);
     }
 
 
     // Delete user
     @Delete(':id')
     @HttpCode(204)
-    remove(@Param() param: UserParamIdDto){
-        return this.usersService.remove(param.id);
+    remove(@Param() param: UserParamIdDto, @CurrentUser('id') actorId: number){
+        return this.usersService.remove(param.id, actorId);
     }
+
 
 
 }

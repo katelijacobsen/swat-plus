@@ -4,10 +4,11 @@ import { UsersService } from './users.service.js';
 import {TypeOrmModule} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
 import {UserPolicy} from "./user.policy.js";
+import {AuditLogEntity} from "../audit-log-entity.js";
 
 
 @Module({
-  imports: [TypeOrmModule.forFeature([UserEntity])],
+  imports: [TypeOrmModule.forFeature([UserEntity, AuditLogEntity])],
   controllers: [UsersController],
   // providers: klasser, som NestJS opretter og deler ud
   providers: [UsersService, UserPolicy]

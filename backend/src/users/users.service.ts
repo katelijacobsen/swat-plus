@@ -3,10 +3,11 @@ import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 import {UserModel} from "./user.model.js";
 import {InjectRepository} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
-import {IsNull, MoreThan, Repository, QueryFailedError, UpdateResult} from "typeorm";
+import {IsNull, Repository, QueryFailedError, UpdateResult, Brackets} from "typeorm";
 import { PasswordHasher } from "@nestjs/authentication";
 import {BadRequestException, ConflictException, Injectable, NotFoundException} from "@nestjs/common";
 import { DatabaseError} from "pg";
+import {ListUsersQueryDto} from "../dto/list-users-query.dto/list-users-query.dto.js";
 
 
 // Vores service finder data frem
@@ -21,14 +22,31 @@ export class UsersService {
 
     private readonly passwordHasher = new PasswordHasher();
 
-    // Get all the user
-    async findAll(limit: number, after: number) { // definére køen
-        const users = await this.usersRepository.find({
-            where: {id: MoreThan(after)},
-            order: {id: 'ASC'},
-            take: limit
+    // Get all the user: filtrér på rolle, søg og side med cursor
+    async findAll(query: ListUsersQueryDto) {
+        const builder = this.usersRepository
+            .createQueryBuilder('user')
+            .where('user.id > :after', {after: query.after})
+            .orderBy('user.id', 'ASC')
+            .take(query.limit);
+
+        if (query.role) {
+            builder.andWhere('user.role = :role', {role: query.role});
+        }
+
+        // Hvert ord skal passe på mindst ét felt, så "mathias nielsen" finder Mathias Nielsen
+        const words = (query.q ?? '').split(/\s+/).filter(Boolean);
+        words.forEach((word, i) => {
+            builder.andWhere(new Brackets((either) => {
+                either
+                    .where(`user.firstname ILIKE :word${i}`)
+                    .orWhere(`user.lastname ILIKE :word${i}`)
+                    .orWhere(`user.email ILIKE :word${i}`);
+            }));
+            builder.setParameter(`word${i}`, `%${this.escapeLike(word)}%`);
         });
 
+        const users = await builder.getMany();
         return users.map((user) => this.toModel(user));
     }
 
@@ -108,6 +126,11 @@ export class UsersService {
             error.driverError.constraint === 'users_email_unique'
         )
     }
+
+    private escapeLike(word: string){
+        return word.replace(/[\\%_]/g, '\\$&');
+    }
+
     private toModel(user: UserEntity): UserModel{
         return {
             id: user.id,

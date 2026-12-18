@@ -18,7 +18,7 @@ export class UsersController {
     // NestJS metoden
     // Henter vores Query
     findAll(@Query() query: ListUsersQueryDto) {
-        return this.usersService.findAll(query.limit, query.after);
+        return this.usersService.findAll(query);
     }
 
 

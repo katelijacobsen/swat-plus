@@ -3,12 +3,13 @@ import {UpdateUserDto} from "../dto/update-user.dto/update-user.dto.js";
 import {UserModel} from "./user.model.js";
 import {InjectRepository} from "@nestjs/typeorm";
 import {UserEntity} from "./user.entity.js";
-import { Repository, QueryFailedError, Brackets, EntityManager, DataSource} from "typeorm";
+import {Repository, QueryFailedError, Brackets, EntityManager, DataSource, In} from "typeorm";
 import { PasswordHasher } from "@nestjs/authentication";
 import {BadRequestException, ConflictException, Injectable, NotFoundException} from "@nestjs/common";
 import { DatabaseError} from "pg";
 import {ListUsersQueryDto} from "../dto/list-users-query.dto/list-users-query.dto.js";
 import {AuditLogEntity} from "../audit-log-entity.js";
+import {SwatTutorCompetenceEntity} from "../competences/swat-tutor-competence.entity.js";
 
 
 // Vores service finder data frem
@@ -100,13 +101,22 @@ export class UsersService {
 
         try {
             await this.dataSource.transaction(async (manager) => {
+                // Admins låses først, altid i samme rækkefølge. Så kan to samtidige ændringer ikke begge tage de sidste admins
+                const adminIds = await this.lockAdmins(manager);
+
                 // Læser "før" og låser rækken, så to samtidige ændringer ikke læser det samme "før"
                 const before = await manager.findOne(UserEntity, {
                     where: {id},
-                    lock: {mode: 'pessimistic_write'},
+                    lock: {mode: 'for_no_key_update'},
                 });
                 if (!before) {
                     throw new NotFoundException(`Could not find user with id ${id}`);
+                }
+
+
+                // Fjernes adminrollen, må brugeren ikke være den sidste admin
+                if (updateUserDto.role !== undefined && updateUserDto.role !== 'admin') {
+                    this.assertNotLastAdmin(adminIds, id);
                 }
 
                 await manager.update(UserEntity, id, updateUserDto);
@@ -131,7 +141,18 @@ export class UsersService {
     // delete the user
     // Vælger at lave en soft delete for at gemme historikken, men ikke data af bruger
     async remove(id: number, actorId: number){
+        // Man kan ikke deaktivere sig selv
+        if (id === actorId) {
+            throw new ConflictException('You cannot deactivate yourself');
+        }
+
+
         await this.dataSource.transaction(async (manager) => {
+            // Admins låses først, så to samtidige deaktiveringer ikke begge kan tage de sidste admins
+            const adminIds = await this.lockAdmins(manager);
+            this.assertNotLastAdmin(adminIds, id);
+
+
             // updater deleted_at i db
             const result = await manager.softDelete(UserEntity, id);
 
@@ -141,6 +162,49 @@ export class UsersService {
             await this.writeHistory(manager, actorId, 'user.deactivate', id, null, null);
         });
     }
+
+
+    // Hent en tutors kompetencer
+    async findCompetences(userId: number) {
+        const user = await this.usersRepository.findOne({
+            where: {id: userId},
+            relations: {competences: true},
+            order: {competences: {title: 'ASC'}},
+        });
+        if (!user) {
+            throw new NotFoundException(`Could not find user with id ${userId}`);
+        }
+        return user.competences.map((competence) => ({id: competence.id, title: competence.title}));
+    }
+
+    // Giv en tutor en kompetence
+    async addCompetence(userId: number, competenceId: number, actorId: number) {
+        await this.dataSource.transaction(async (manager) => {
+            // Kun tutor og koordinator, ligesom ved vagter
+            if (!await manager.existsBy(UserEntity, {id: userId, role: In(['tutor', 'coordinator'])})) {
+                throw new NotFoundException('Could not find tutor');
+            }
+            try {
+                await manager.insert(SwatTutorCompetenceEntity, {tutorId: userId, competenceId});
+            } catch (error) {
+                this.rethrowCompetenceError(error);
+            }
+            await this.writeHistory(manager, actorId, 'user.competence.add', userId, null, {competenceId});
+        });
+    }
+
+    // Tag en kompetence fra en tutor
+    async removeCompetence(userId: number, competenceId: number, actorId: number) {
+        await this.dataSource.transaction(async (manager) => {
+            const result = await manager.delete(SwatTutorCompetenceEntity, {tutorId: userId, competenceId});
+            if (!result.affected) {
+                throw new NotFoundException('Tutor does not have this competence');
+            }
+            await this.writeHistory(manager, actorId, 'user.competence.remove', userId, {competenceId}, null);
+        });
+    }
+
+
     private isEmailTaken(error: unknown){
         return (
             error instanceof QueryFailedError &&
@@ -151,6 +215,39 @@ export class UsersService {
 
     private escapeLike(word: string):string {
         return word.replace(/[\\%_]/g, '\\$&');
+    }
+
+
+    // Låser alle aktive admins, altid i samme rækkefølge, og giver deres id'er tilbage
+    private async lockAdmins(manager: EntityManager) {
+        const admins = await manager.find(UserEntity, {
+            select: {id: true},
+            where: {role: 'admin'},
+            order: {id: 'ASC'},
+            lock: {mode: 'for_no_key_update'},
+        });
+        return admins.map((admin) => admin.id);
+    }
+
+    // Kaster 409, hvis brugeren er den eneste aktive admin
+    private assertNotLastAdmin(adminIds: number[], userId: number) {
+        if (adminIds.length === 1 && adminIds[0] === userId) {
+            throw new ConflictException('Cannot remove the last admin');
+        }
+    }
+
+
+    // Databasen har afvist kompetencen. Oversæt dens fejl til 409 og 404
+    private rethrowCompetenceError(error: unknown): never {
+        if (error instanceof QueryFailedError && error.driverError instanceof DatabaseError) {
+            if (error.driverError.constraint === 'swat_tutor_competences_swat_tutor_fk_competence_fk_key') {
+                throw new ConflictException('Tutor already has this competence');
+            }
+            if (error.driverError.constraint === 'swat_tutor_competences_competence_fk_fkey') {
+                throw new NotFoundException('Could not find competence');
+            }
+        }
+        throw error;
     }
 
     private writeHistory(

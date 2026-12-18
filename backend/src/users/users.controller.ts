@@ -7,6 +7,8 @@ import { ListUsersQueryDto } from "../dto/list-users-query.dto/list-users-query.
 import { Can } from "@nestjs/authorization";
 import { UserPolicy } from "./user.policy.js";
 import {CurrentUser} from "@nestjs/authentication";
+import {UserCompetenceParamsDto} from "../dto/competences.dto/user-competence-params-dto.js";
+import {AssignCompetenceDto} from "../dto/competences.dto/assign-competence-dto.js";
 
 @Controller('users')
 @Can(UserPolicy, 'manage')
@@ -54,6 +56,31 @@ export class UsersController {
     @HttpCode(204)
     remove(@Param() param: UserParamIdDto, @CurrentUser('id') actorId: number){
         return this.usersService.remove(param.id, actorId);
+    }
+
+
+    // Get tutors kompetencer
+    @Get(':id/competences')
+    findCompetences(@Param() param: UserParamIdDto) {
+        return this.usersService.findCompetences(param.id);
+    }
+
+    // Add tutor en kompetence
+    @Post(':id/competences')
+    addCompetence(
+        @Param() param: UserParamIdDto,
+        @Body() dto: AssignCompetenceDto,
+        @CurrentUser('id') actorId: number) {
+        return this.usersService.addCompetence(param.id, dto.competenceId, actorId);
+    }
+
+    // Delete kompetence fra en tutor
+    @Delete(':id/competences/:competenceId')
+    @HttpCode(204)
+    removeCompetence(
+        @Param() param: UserCompetenceParamsDto,
+        @CurrentUser('id') actorId: number) {
+        return this.usersService.removeCompetence(param.id, param.competenceId, actorId);
     }
 
 

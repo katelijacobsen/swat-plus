@@ -6,6 +6,9 @@ import { UserParamIdDto } from "../dto/user-param-id.dto/user-id-param.dto.js";
 import { ListUsersQueryDto } from "../dto/list-users-query.dto/list-users-query.dto.js";
 import { Can } from "@nestjs/authorization";
 import { UserPolicy } from "./user.policy.js";
+import {CurrentUser} from "@nestjs/authentication";
+import {UserCompetenceParamsDto} from "../dto/competences.dto/user-competence-params-dto.js";
+import {AssignCompetenceDto} from "../dto/competences.dto/assign-competence-dto.js";
 
 @Controller('users')
 @Can(UserPolicy, 'manage')
@@ -18,7 +21,7 @@ export class UsersController {
     // NestJS metoden
     // Henter vores Query
     findAll(@Query() query: ListUsersQueryDto) {
-        return this.usersService.findAll(query.limit, query.after);
+        return this.usersService.findAll(query);
     }
 
 
@@ -32,8 +35,9 @@ export class UsersController {
 
     // Create User
     @Post()
-    create(@Body() createUserDto: CreateUserDto) {
-        return this.usersService.create(createUserDto)
+    create(@Body() createUserDto: CreateUserDto,
+           @CurrentUser('id') actorId: number) {
+        return this.usersService.create(createUserDto, actorId)
     }
 
 
@@ -41,17 +45,44 @@ export class UsersController {
     @Patch(':id')
     update(
         @Param() param : UserParamIdDto,
-        @Body() updateUserDto: UpdateUserDto) {
-        return this.usersService.update(param.id, updateUserDto);
+        @Body() updateUserDto: UpdateUserDto,
+        @CurrentUser('id') actorId: number) {
+        return this.usersService.update(param.id, updateUserDto, actorId);
     }
 
 
     // Delete user
     @Delete(':id')
     @HttpCode(204)
-    remove(@Param() param: UserParamIdDto){
-        return this.usersService.remove(param.id);
+    remove(@Param() param: UserParamIdDto, @CurrentUser('id') actorId: number){
+        return this.usersService.remove(param.id, actorId);
     }
+
+
+    // Get tutors kompetencer
+    @Get(':id/competences')
+    findCompetences(@Param() param: UserParamIdDto) {
+        return this.usersService.findCompetences(param.id);
+    }
+
+    // Add tutor en kompetence
+    @Post(':id/competences')
+    addCompetence(
+        @Param() param: UserParamIdDto,
+        @Body() dto: AssignCompetenceDto,
+        @CurrentUser('id') actorId: number) {
+        return this.usersService.addCompetence(param.id, dto.competenceId, actorId);
+    }
+
+    // Delete kompetence fra en tutor
+    @Delete(':id/competences/:competenceId')
+    @HttpCode(204)
+    removeCompetence(
+        @Param() param: UserCompetenceParamsDto,
+        @CurrentUser('id') actorId: number) {
+        return this.usersService.removeCompetence(param.id, param.competenceId, actorId);
+    }
+
 
 
 }

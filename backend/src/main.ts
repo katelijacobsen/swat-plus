@@ -1,11 +1,13 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from './app.module.js';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { AppModule } from './app.module.js';
 import { ValidationPipe} from "@nestjs/common";
 
+
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    instrument: ObserveInstrument,
-  });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.set('trust proxy', 1);
+  app.useSecurityHeaders();
   // Produktion: kun adresserne i CORS_ORIGIN (komma-adskilt). Lokalt uden variablen: alle.
   app.enableCors({ origin: process.env.CORS_ORIGIN?.split(',') ?? '*' })
   // Der bliver tilføjet ValidationPipe. Den kører før controlleren.

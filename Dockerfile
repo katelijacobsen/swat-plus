@@ -11,7 +11,7 @@ RUN npm run build
 # ––– Runtime Stadiet ––– #
 # Køre resultat helt nyt og rent
 FROM node:24-alpine AS runtime
-LABEL org.opencontainers.image.source=https://github.com/katelijacobsen/swat-plus
+LABEL org.opencontainers.image.source=https://github.com/swat-plus/swat-plus
 LABEL org.opencontainers.image.description="SWAT plus backend with NestJS"
 # -- Miljøvariabel
 ENV NODE_ENV=production

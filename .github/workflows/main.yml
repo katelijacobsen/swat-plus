@@ -53,8 +53,8 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/katelijacobsen/swat-plus-backend:latest
-            ghcr.io/katelijacobsen/swat-plus-backend:${{ github.sha }}
+            ghcr.io/swat-plus/swat-plus-backend:latest
+            ghcr.io/swat-plus/swat-plus-backend:${{ github.sha }}
   migrate-neon:
     name: Migrér Neon
     needs: image-backend

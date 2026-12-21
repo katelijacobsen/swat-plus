@@ -1,4 +1,4 @@
-api.dit-domaene.dk {
+api.swat-plus.dk {
     encode zstd gzip
     reverse_proxy backend:3000
 }

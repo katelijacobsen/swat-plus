@@ -22,6 +22,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'backend',
+      enabled: Boolean(process.env.OBSERVE_APP_KEY)
     }),
     AuthenticationModule.forRoot({
       accessToken: {

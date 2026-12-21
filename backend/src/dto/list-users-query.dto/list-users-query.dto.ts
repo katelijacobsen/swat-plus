@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer'
+import {Transform, Type} from 'class-transformer'
 import {IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min} from "class-validator";
 import {USER_TYPES, type UserType} from "../../users/user.entity.js";
 

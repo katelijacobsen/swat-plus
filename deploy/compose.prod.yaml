@@ -3,7 +3,7 @@ name: swat-plus-prod
 
 services:
   backend:
-    image: ghcr.io/katelijacobsen/swat-plus-backend:latest
+    image: ghcr.io/swat-plus/swat-plus-backend:latest
     # DATABASE_URL og CORS_ORIGIN. Filen ligger kun på serveren.
     env_file: .env.production
     environment:

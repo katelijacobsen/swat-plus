@@ -4,6 +4,8 @@ import OnDuty from "./global/components/OnDuty";
 
 
 export default function Home() {
+  // api test
+  const api = fetch('https://api.swat-plus.dk/health').then(r => r.json()).then(console.log)
   return (
     <section className="max-h-full pt-6">
       <div className="h-fit grid self-end items-end">

@@ -1,0 +1,4 @@
+api.dit-domaene.dk {
+    encode zstd gzip
+    reverse_proxy backend:3000
+}

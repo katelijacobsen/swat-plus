@@ -10,7 +10,10 @@ export class HealthController {
         private  db: TypeOrmHealthIndicator,
     ) {}
 
-    @Get()
+    @Get('live')
+    live(){
+        return { status: 'ok'}
+    }
     @HealthCheck()
     check(){
         return this.health.check([

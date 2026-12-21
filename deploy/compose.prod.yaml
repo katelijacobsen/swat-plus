@@ -1,0 +1,61 @@
+# Produktion på Hetzner: backend bag Caddy. Databasen ligger på Neon.
+name: swat-plus-prod
+
+services:
+  backend:
+    image: ghcr.io/katelijacobsen/swat-plus-backend:latest
+    # DATABASE_URL og CORS_ORIGIN. Filen ligger kun på serveren.
+    env_file: .env.production
+    environment:
+      PORT: 3000
+      JWT_SECRET_FILE: /run/secrets/jwt_secret
+    secrets:
+      - jwt_secret
+    networks:
+      - web_net
+    # /health/live spørger ikke databasen, så Neon kan gå i dvale
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          # Et login bruger 128 MB til at hashe kodeordet, og fire kan køre samtidig
+          memory: 1G
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - web_net
+    depends_on:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    restart: unless-stopped
+
+networks:
+  web_net:
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+secrets:
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt

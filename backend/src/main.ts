@@ -6,7 +6,8 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
-  app.enableCors()
+  // Produktion: kun adresserne i CORS_ORIGIN (komma-adskilt). Lokalt uden variablen: alle.
+  app.enableCors({ origin: process.env.CORS_ORIGIN?.split(',') ?? '*' })
   // Der bliver tilføjet ValidationPipe. Den kører før controlleren.
   // Global = vi fortæller den skal benyttes til alle routes
 

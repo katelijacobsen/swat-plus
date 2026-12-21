@@ -55,3 +55,47 @@ jobs:
           tags: |
             ghcr.io/katelijacobsen/swat-plus-backend:latest
             ghcr.io/katelijacobsen/swat-plus-backend:${{ github.sha }}
+  migrate-neon:
+    name: Migrér Neon
+    needs: image-backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: node node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.NEON_DATABASE_URL_UNPOOLED }}
+
+  deploy-backend:
+    name: Deploy til Hetzner
+    needs: migrate-neon
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: production-backend
+    steps:
+      # v1.2.5, låst til én bestemt version, fordi den får serverens nøgle
+      - uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
+        with:
+          host: ${{ secrets.HETZNER_HOST }}
+          username: ${{ secrets.HETZNER_USER }}
+          key: ${{ secrets.HETZNER_SSH_KEY }}
+          fingerprint: ${{ secrets.HETZNER_FINGERPRINT }}
+          script: |
+            set -e
+            cd ~/swat-plus
+            git pull --ff-only
+            cd deploy
+            docker compose -f compose.prod.yaml pull
+            docker compose -f compose.prod.yaml up -d --wait
+            docker image prune -f
+      - name: Tjek at API'et svarer
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors https://api.swat-plus.dk/health

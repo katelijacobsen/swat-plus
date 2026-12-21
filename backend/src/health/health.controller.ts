@@ -14,6 +14,7 @@ export class HealthController {
     live(){
         return { status: 'ok'}
     }
+    @Get()
     @HealthCheck()
     check(){
         return this.health.check([

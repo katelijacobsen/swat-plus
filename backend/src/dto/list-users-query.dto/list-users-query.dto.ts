@@ -16,14 +16,13 @@ export class ListUsersQueryDto {
     @Max(2147483647)
     after: number = 0;
 
-    // Bruger med rolle
-    @IsOptional()
-    @IsIn(USER_TYPES)
-    role?: UserType;
-
-    // Søgning
+    @Transform(({value}) => typeof value === 'string' ? value.trim():value)
     @IsOptional()
     @IsString()
     @MaxLength(50)
     q?: string;
+
+    @IsOptional()
+    @IsIn(USER_TYPES)
+    role?: UserType;
 }

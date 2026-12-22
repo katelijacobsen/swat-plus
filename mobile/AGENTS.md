@@ -39,3 +39,17 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Design system (NativeWind)
+
+Styling er NativeWind v4 (Tailwind v3). Tokens kommer fra Figma ("Electric Bloom") og er de samme som på web (`web/app/globals.css`).
+
+- **Tokens bor to steder:** farver som CSS-variabler i `src/global.css`, klassenavne i `tailwind.config.js`. Ændres Figma-tokens, ret både her og i web.
+- **Kun tokens.** Ingen hex-farver, ingen `p-[13px]`/`text-[17px]`. Brug semantiske navne: `bg-surface`, `text-text-muted`, `bg-primary`, `p-space-md`, `rounded-lg`, `text-body`. Aldrig `bg-gray-100` eller `bg-violet-700`.
+- **Spacing er en fast skala** (`p-0` … `p-10` og `space-*`). Tailwinds 4px-skala findes ikke.
+- **Mørk tilstand kommer fra tokens.** Skriv ikke `dark:` i skærme; de semantiske farver skifter selv med telefonens indstilling.
+- **Skærme sammensætter, komponenter stylér.** Brug `Screen`, `Text`, `Button`, `Card` fra `src/components/ui`. Variation sker med props (`variant`, `tone`, `size`), ikke ad hoc-klasser. Mangler en variant, så tilføj den i komponenten.
+- **Det gamle skabelontema (`ThemedText`, `ThemedView`, `Colors`) er fjernet.** Brug kun komponenterne i `src/components/ui`.
+- **Tilgængelighed:** trykflader mindst 44 (`h-control-md`) eller 36 (`h-control-sm`, kun tætte lister), kontrast mindst 4,5:1, og knapper har `accessibilityRole`/label (`Button` gør det).
+- **Tekst:** dansk UI-tekst, og samme ord for samme begreb (vagt, kø).
+- **Før merge:** `npx expo lint` og `npx tsc --noEmit`.

@@ -1,15 +1,16 @@
 import { ShiftModule } from './shifts/shift.module.js';
 import { Module } from '@nestjs/common';
-import { AuthenticationModule} from "@nestjs/authentication";
-import { AuthorizationModule } from "@nestjs/authorization";
+import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthorizationModule } from '@nestjs/authorization';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { UsersModule } from './users/users.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
-import { readFileSync} from "node:fs";
+import { readFileSync } from 'node:fs';
 import { AuthModule } from './auth/auth.module.js';
+import { QueueModule } from './queues/queue.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -25,7 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     AuthenticationModule.forRoot({
       accessToken: {
-        key: readFileSync(process.env.JWT_SECRET_FILE ?? 'TOKEN_SECRET')
+        key: readFileSync(process.env.JWT_SECRET_FILE ?? 'TOKEN_SECRET'),
       },
       refreshToken: false,
     }),
@@ -34,7 +35,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ShiftModule,
     DatabaseModule,
     HealthModule,
-    AuthModule
+    AuthModule,
+    QueueModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -50,6 +50,6 @@ Styling er NativeWind v4 (Tailwind v3). Tokens kommer fra Figma ("Electric Bloom
 - **Mørk tilstand kommer fra tokens.** Skriv ikke `dark:` i skærme; de semantiske farver skifter selv med telefonens indstilling.
 - **Skærme sammensætter, komponenter stylér.** Brug `Screen`, `Text`, `Button`, `Card` fra `src/components/ui`. Variation sker med props (`variant`, `tone`, `size`), ikke ad hoc-klasser. Mangler en variant, så tilføj den i komponenten.
 - **Det gamle skabelontema (`ThemedText`, `ThemedView`, `Colors`) er fjernet.** Brug kun komponenterne i `src/components/ui`.
-- **Tilgængelighed:** trykflader mindst 44 (`h-control-md`) eller 36 (`h-control-sm`, kun tætte lister), kontrast mindst 4,5:1, og knapper har `accessibilityRole`/label (`Button` gør det).
+- **Tilgængelighed:** trykflader mindst 48 (`h-control-md`) eller 40 (`h-control-sm`, kun tætte lister), kontrast mindst 4,5:1, og knapper har `accessibilityRole`/label (`Button` gør det).
 - **Tekst:** dansk UI-tekst, og samme ord for samme begreb (vagt, kø).
 - **Før merge:** `npx expo lint` og `npx tsc --noEmit`.

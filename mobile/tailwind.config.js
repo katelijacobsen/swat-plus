@@ -35,8 +35,8 @@ module.exports = {
       'space-2xl': '34px',
       'space-3xl': '55px',
       'space-4xl': '89px',
-      'control-md': '44px',
-      'control-sm': '36px',
+      'control-md': '48px',
+      'control-sm': '40px',
       icon: '20px',
     },
     borderRadius: {

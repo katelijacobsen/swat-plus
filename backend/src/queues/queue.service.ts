@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueueEntity } from './queue.entity.js';
-import { IsNull, Repository, UpdateResult } from 'typeorm';
+import { In, IsNull, Repository, UpdateResult } from 'typeorm';
 import { UserEntity } from '../users/user.entity.js';
 import { CreateQueueDto } from '../dto/queues.dto/create-queue-dto.js';
 
@@ -34,7 +34,7 @@ export class QueueService {
 
   async findAll(): Promise<QueueEntity[]> {
     const tickets = await this.queueRepository.find({
-      where: { status: 'pending' },
+      where: { status: In(['confirmed', 'pending']) },
       order: { created_at: 'ASC' },
     });
 
@@ -61,13 +61,31 @@ export class QueueService {
         assigned_tutorId: tutorId,
       },
     );
-    this.assertIfTicketTaken(result);
-    const ticket = await this.queueRepository.findOne({
-      where: { id: queueId },
-    });
-    if (ticket === null) {
-      throw new NotFoundException('Ticket not found, 404');
-    }
+    this.assertTicketUpdated(result);
+    const ticket = this.findTicketOrThrow(queueId);
+    return ticket;
+  }
+
+  async completeTicket(tutorId: number, queueId: number) {
+    await this.assertIfTicketExists(queueId);
+    // Using Postgres querybuilder instead of repository here,
+    // it allows the use of ex. COALESCE and is generally more flexible.
+    const result = await this.queueRepository
+      .createQueryBuilder()
+      .update()
+      .set({
+        status: 'done',
+        assigned_tutorId: () => 'COALESCE(assigned_swat_tutor_fk, :tutorId)',
+      })
+      .where({
+        id: queueId,
+        status: In(['confirmed', 'pending']),
+        deleted_at: IsNull(),
+      })
+      .setParameter('tutorId', tutorId)
+      .execute();
+    this.assertTicketUpdated(result);
+    const ticket = this.findTicketOrThrow(queueId);
     return ticket;
   }
 
@@ -96,12 +114,20 @@ export class QueueService {
       throw new NotFoundException('ticket not found, 404');
     }
   }
-  private assertIfTicketTaken(result: UpdateResult) {
+  private assertTicketUpdated(result: UpdateResult) {
     if (result.affected === 0) {
-      throw new ConflictException('ticket already updated by other tutor, 409');
+      throw new ConflictException(
+        'Ticket is no longer available for this action, 409',
+      );
     }
-    // - Does the ticket exist?
-    // - Has it been soft-deleted?
-    // - Has another tutor already accepted it?
+  }
+  private async findTicketOrThrow(queueId: number) {
+    const ticket = await this.queueRepository.findOne({
+      where: { id: queueId },
+    });
+    if (ticket === null) {
+      throw new NotFoundException('Ticket not found, 404');
+    }
+    return ticket;
   }
 }

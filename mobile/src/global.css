@@ -1,3 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Electric Bloom – farve-tokens, kopieret fra web/app/globals.css (Figma "Graphic Design").
+ * Samme navne og værdier som på web, men som :root-variabler i stedet for Tailwind v4 @theme.
+ * Klassenavne (bg-surface, text-text-muted ...) defineres i tailwind.config.js.
+ * Ret begge steder, når Figma-tokens ændres.
+ */
+:root {
+  /* Electric Bloom · Primitives (Figma "violet/50", Web --eb-violet-50) */
+  --color-eb-violet-50: #f7f5ff;
+  --color-eb-violet-100: #eee9ff;
+  --color-eb-violet-200: #ddd4ff;
+  --color-eb-violet-300: #c8b8fd;
+  --color-eb-violet-400: #ad98ec;
+  --color-eb-violet-500: #9378da;
+  --color-eb-violet-600: #7b57c8;
+  --color-eb-violet-700: #6433b6;
+  --color-eb-violet-800: #4d089a;
+  --color-eb-violet-900: #33006a;
+  --color-eb-violet-950: #1c0041;
+
+  --color-eb-cobalt-50: #f4f7ff;
+  --color-eb-cobalt-100: #e6ecff;
+  --color-eb-cobalt-200: #cddaff;
+  --color-eb-cobalt-300: #aec2ff;
+  --color-eb-cobalt-400: #86a2ff;
+  --color-eb-cobalt-500: #617fff;
+  --color-eb-cobalt-600: #4359f7;
+  --color-eb-cobalt-700: #323edd;
+  --color-eb-cobalt-750: #241bc1;
+  --color-eb-cobalt-800: #2015b3;
+  --color-eb-cobalt-900: #130081;
+  --color-eb-cobalt-950: #080050;
+  --color-eb-cobalt-975: #090052;
+
+  --color-eb-magenta-50: #fff2fe;
+  --color-eb-magenta-100: #ffe2fd;
+  --color-eb-magenta-200: #ffc4fd;
+  --color-eb-magenta-300: #ff98fd;
+  --color-eb-magenta-400: #fa54fb;
+  --color-eb-magenta-500: #dc2ade;
+  --color-eb-magenta-600: #b800ba;
+  --color-eb-magenta-700: #900092;
+  --color-eb-magenta-800: #6a006c;
+  --color-eb-magenta-900: #470048;
+  --color-eb-magenta-950: #2a002a;
+
+  --color-eb-lime-50: #f8ffa7;
+  --color-eb-lime-100: #e8f044;
+  --color-eb-lime-200: #dee635;
+  --color-eb-lime-300: #c7ce1b;
+  --color-eb-lime-400: #aab01e;
+  --color-eb-lime-500: #8e931f;
+  --color-eb-lime-600: #73771e;
+  --color-eb-lime-700: #595d1b;
+  --color-eb-lime-800: #404317;
+  --color-eb-lime-900: #292b11;
+  --color-eb-lime-950: #16170b;
+
+  --color-eb-neutral-white: #ffffff;
+  --color-eb-neutral-50: #f9f8fd;
+  --color-eb-neutral-200: #e1ddf0;
+
+  --color-eb-ink-50: #f4f2ff;
+  --color-eb-ink-700: #302d3c;
+  --color-eb-ink-800: #261c40;
+  --color-eb-ink-850: #1c1034;
+  --color-eb-ink-900: #1a0937;
+  --color-eb-ink-950: #120628;
+
+  --color-eb-green-300: #4cd6a6;
+  --color-eb-green-700: #0b7354;
+  --color-eb-red-300: #ff8597;
+  --color-eb-red-700: #c0213c;
+  --color-eb-blue-300: #8db2ff;
+  --color-eb-blue-700: #1f55c9;
+
+  --color-eb-tint-danger-dark: #3a2244;
+  --color-eb-tint-danger-light: #fbe6e6;
+  --color-eb-tint-info-dark: #2d2751;
+  --color-eb-tint-info-light: #e3ebfb;
+  --color-eb-tint-success-dark: #272d46;
+  --color-eb-tint-success-light: #e4eee9;
+  --color-eb-tint-warning-dark: #363141;
+  --color-eb-tint-warning-light: #e9eae3;
+
+  /* Electric Bloom · Color – mode Light (aliaser til primitives) */
+  --color-bg: var(--color-eb-neutral-50);
+  --color-surface: var(--color-eb-neutral-white);
+  --color-surface-2: var(--color-eb-violet-50);
+  --color-border: var(--color-eb-neutral-200);
+  --color-border-strong: var(--color-eb-violet-500);
+  --color-text: var(--color-eb-ink-900);
+  --color-text-muted: var(--color-eb-violet-700);
+  --color-primary: var(--color-eb-cobalt-700);
+  --color-primary-hover: var(--color-eb-cobalt-750);
+  --color-primary-subtle: var(--color-eb-cobalt-100);
+  --color-on-primary: var(--color-eb-neutral-white);
+  --color-secondary: var(--color-eb-violet-800);
+  --color-on-secondary: var(--color-eb-neutral-white);
+  --color-accent: var(--color-eb-magenta-500);
+  --color-on-accent: var(--color-eb-ink-900);
+  --color-accent-text: var(--color-eb-magenta-600);
+  --color-highlight: var(--color-eb-lime-100);
+  --color-on-highlight: var(--color-eb-ink-900);
+  --color-link: var(--color-eb-cobalt-700);
+  --color-focus: var(--color-eb-magenta-500);
+  --color-success: var(--color-eb-green-700);
+  --color-success-subtle: var(--color-eb-tint-success-light);
+  --color-warning: var(--color-eb-lime-700);
+  --color-warning-subtle: var(--color-eb-tint-warning-light);
+  --color-danger: var(--color-eb-red-700);
+  --color-danger-subtle: var(--color-eb-tint-danger-light);
+  --color-info: var(--color-eb-blue-700);
+  --color-info-subtle: var(--color-eb-tint-info-light);
+}
+
+/* Mode Dark: kun ændrede tokens bytter værdi (følger telefonens lys/mørk). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: var(--color-eb-ink-950);
+    --color-surface: var(--color-eb-ink-850);
+    --color-surface-2: var(--color-eb-ink-800);
+    --color-border: var(--color-eb-ink-700);
+    --color-border-strong: var(--color-eb-violet-500);
+    --color-text: var(--color-eb-ink-50);
+    --color-text-muted: var(--color-eb-violet-300);
+    --color-primary: var(--color-eb-cobalt-400);
+    --color-primary-hover: var(--color-eb-cobalt-300);
+    --color-primary-subtle: var(--color-eb-cobalt-975);
+    --color-on-primary: var(--color-eb-ink-950);
+    --color-secondary: var(--color-eb-violet-800);
+    --color-on-secondary: var(--color-eb-ink-50);
+    --color-accent: var(--color-eb-magenta-500);
+    --color-on-accent: var(--color-eb-ink-950);
+    --color-accent-text: var(--color-eb-magenta-300);
+    --color-highlight: var(--color-eb-lime-100);
+    --color-on-highlight: var(--color-eb-ink-950);
+    --color-link: var(--color-eb-cobalt-300);
+    --color-focus: var(--color-eb-lime-100);
+    --color-success: var(--color-eb-green-300);
+    --color-success-subtle: var(--color-eb-tint-success-dark);
+    --color-warning: var(--color-eb-lime-100);
+    --color-warning-subtle: var(--color-eb-tint-warning-dark);
+    --color-danger: var(--color-eb-red-300);
+    --color-danger-subtle: var(--color-eb-tint-danger-dark);
+    --color-info: var(--color-eb-blue-300);
+    --color-info-subtle: var(--color-eb-tint-info-dark);
+  }
+}
+
 :root {
   --font-display:
     Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
